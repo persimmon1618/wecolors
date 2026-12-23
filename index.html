@@ -59,7 +59,7 @@ function toLab(r,g,b){r=lin(r/255);g=lin(g/255);b=lin(b/255);
  return[116*y-16,500*(x-y),200*(y-z)]}
 function toRgb(L,a,b){const y=(L+16)/116,x=fi(y+a/500)*.95047,z=fi(y-b/200)*1.08883,Y=fi(y);
  return[3.2406*x-1.5372*Y-.4986*z,-.9689*x+1.8758*Y+.0415*z,.0557*x-.204*Y+1.057*z].map(v=>255*Math.min(1,Math.max(0,gam(Math.max(0,v)))))}
-function sample(d){const n=d.length/4,step=Math.max(1,Math.floor(n/30000)),out=[];
+function sample(d){const n=d.length/4,step=Math.max(1,Math.floor(n/120000)),out=[];
  for(let i=0;i<n;i+=step)if(d[i*4+3]>127)out.push(toLab(d[i*4],d[i*4+1],d[i*4+2]));return out}
 function stats(p){const m=[0,0,0],c=[[0,0,0],[0,0,0],[0,0,0]];
  for(const v of p)for(let i=0;i<3;i++)m[i]+=v[i]/p.length;
@@ -76,19 +76,27 @@ function powSym(S,e){const A=S.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
  const D=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)D[i][i]=Math.pow(Math.max(A[i][i],1e-9),e);
  return mul(mul(V,D),tr(V))}
 /* trả về hàm biến đổi Lab->Lab */
-/* Siêu khớp: phân bổ sáng tối -> màu theo từng vùng sáng -> phân bố 3D -> chỉnh lại sáng tối */
-function toneMap(a,b){const Q=64,q=v=>{v=v.slice().sort((x,y)=>x-y);return Array.from({length:Q},(_,i)=>v[Math.round(i*(v.length-1)/(Q-1))])},x=q(a),t=q(b),y=[t[0]];
- for(let i=1;i<Q;i++){const d=x[i]-x[i-1];y[i]=y[i-1]+Math.max(.3*d,Math.min(3*d+.3,t[i]-t[i-1]))}
- const off=t.reduce((s,v,i)=>s+v-y[i],0)/Q;for(let i=0;i<Q;i++)y[i]+=off;
- return v=>{if(v<=x[0])return y[0]+v-x[0];for(let i=1;i<Q;i++)if(v<=x[i])return y[i-1]+(y[i]-y[i-1])*(v-x[i-1])/(x[i]-x[i-1]||1);return y[Q-1]+v-x[Q-1]}}
-function pro(src,ref){const t1=toneMap(src.map(v=>v[0]),ref.map(v=>v[0])),A=src.map(v=>[t1(v[0]),v[1],v[2]]),C=[22,50,78],wt=(L,c)=>Math.exp(-(((L-c)/20)**2))+1e-4;
- const st=(p,c)=>{let n=0,a=0,b=0,aa=0,ab=0,bb=0;for(const v of p){const w=c===null?1:wt(v[0],c);n+=w;a+=w*v[1];b+=w*v[2];aa+=w*v[1]*v[1];ab+=w*v[1]*v[2];bb+=w*v[2]*v[2]}a/=n;b/=n;return{n:n/p.length,m:[a,b],c:[aa/n-a*a+6,ab/n-a*b,bb/n-b*b+6]}};
- const root=([a,b,d])=>{const q=Math.sqrt(Math.max(a*d-b*b,1e-9)),t=Math.sqrt(a+d+2*q);return[(a+q)/t,b/t,(d+q)/t]},inv=([a,b,d])=>{const k=a*d-b*b;return[d/k,-b/k,a/k]};
- const sand=(h,m)=>{const x=h[0]*m[0]+h[1]*m[1],y=h[0]*m[1]+h[1]*m[2],z=h[1]*m[0]+h[2]*m[1],w=h[1]*m[1]+h[2]*m[2];return[x*h[0]+y*h[1],x*h[1]+y*h[2],z*h[1]+w*h[2]]};
- const Z=C.map(c=>{let s=st(A,c),r=st(ref,c);if(s.n<.02||r.n<.02){s=st(A,null);r=st(ref,null)}const h=root(s.c);return{s:s.m,r:r.m,T:sand(inv(h),root(sand(h,r.c)))}});
- const zone=v=>{let a=0,b=0,n=0;Z.forEach((z,i)=>{const w=wt(v[0],C[i]),x=v[1]-z.s[0],y=v[2]-z.s[1];a+=w*(z.r[0]+z.T[0]*x+z.T[1]*y);b+=w*(z.r[1]+z.T[1]*x+z.T[2]*y);n+=w});return[v[0],a/n,b/n]};
- const B=A.map(zone),idt=build(B,ref,'idt'),f=v=>idt(zone([t1(v[0]),v[1],v[2]])),t2=toneMap(B.map(v=>idt(v)[0]),ref.map(v=>v[0]));
- return v=>{const o=f(v);return[t2(o[0]),o[1],o[2]]}}
+/* Siêu khớp: đường tông sáng đơn điệu, giới hạn độ dốc -> màu a,b theo từng mức sáng.
+   Mảng lớn đồng màu (trời, tường) được giảm trọng số để không kéo lệch vùng khác. */
+function toneLut(a,b){const q=v=>{const h=new Float64Array(101),bin=x=>Math.max(0,Math.min(100,Math.round(x)));v.forEach(x=>h[bin(x)]++);
+  const s=v.slice().sort((x,y)=>x-y),c=[];let t=0;for(const x of s){t+=Math.pow(h[bin(x)],-.5);c.push(t)}
+  let j=0;return Array.from({length:65},(_,i)=>{const g=t*(.004+.992*i/64);while(j<s.length-1&&c[j]<g)j++;return s[j]})},x=q(a),y=q(b);
+ const at=v=>{if(v<=x[0])return y[0]+(v-x[0]);if(v>=x[64])return y[64]+(v-x[64]);let i=1;while(x[i]<v)i++;return y[i-1]+(y[i]-y[i-1])*(v-x[i-1])/(x[i]-x[i-1]||1)};
+ let T=Array.from({length:101},(_,L)=>at(L));
+ for(let k=0;k<12;k++)T=T.map((v,i)=>(T[Math.max(0,i-1)]+2*v+T[Math.min(100,i+1)])/4);
+ const mid=Math.round(x[32]),o=[];o[mid]=T[mid];const lim=d=>Math.max(.65,Math.min(1.5,d));
+ for(let i=mid+1;i<=100;i++)o[i]=o[i-1]+lim(T[i]-T[i-1]);
+ for(let i=mid-1;i>=0;i--)o[i]=o[i+1]-lim(T[i+1]-T[i]);
+ return o.map(v=>Math.max(0,Math.min(100,v)))}
+function bands(p){const h=Array.from({length:101},()=>[0,0,0,0,0]);
+ for(const v of p){const b=h[Math.max(0,Math.min(100,Math.round(v[0])))];b[0]++;b[1]+=v[1];b[2]+=v[2];b[3]+=v[1]*v[1];b[4]+=v[2]*v[2]}
+ return h.map((_,L)=>{const s=[0,0,0,0,0];for(let i=0;i<101;i++){if(!h[i][0])continue;const w=Math.exp(-(((i-L)/7)**2))+1e-7;for(let k=0;k<5;k++)s[k]+=w*h[i][k]}
+  const n=s[0]||1,a=s[1]/n,b=s[2]/n;return{a,b,sa:Math.sqrt(Math.max(0,s[3]/n-a*a)),sb:Math.sqrt(Math.max(0,s[4]/n-b*b))}})}
+function pro(src,ref){const T=toneLut(src.map(v=>v[0]),ref.map(v=>v[0])),S=bands(src),R=bands(ref),k=(r,s)=>Math.max(.7,Math.min(1.5,(r+1.5)/(s+1.5)));
+ const tab=S.map((s,L)=>{const i=Math.min(99,T[L]|0),f=T[L]-i,m=n=>R[i][n]+(R[i+1][n]-R[i][n])*f;
+  return[T[L],s.a,s.b,m('a'),m('b'),k(m('sa'),s.sa),k(m('sb'),s.sb)]});
+ return v=>{const x=Math.max(0,Math.min(99.999,v[0])),i=x|0,f=x-i,g=n=>tab[i][n]+(tab[i+1][n]-tab[i][n])*f;
+  return[g(0),g(3)+g(5)*(v[1]-g(1)),g(4)+g(6)*(v[2]-g(2))]}}
 /* điểm trùng phân bố (%), sáng tối và màu */
 function hist(p,n=32){const h=new Array(n).fill(0);for(const v of p){const x=Math.max(0,Math.min(n-1.001,v[0]/100*n-.5)),i=x|0,f=x-i;h[i]+=(1-f)/p.length;h[i+1]+=f/p.length}return h}
 function score(a,b){const L=hist(a).reduce((s,v,i)=>s+Math.min(v,hist(b)[i]),0),g=p=>{const h=new Float64Array(196);for(const v of p){const x=Math.max(0,Math.min(12.999,(v[1]+70)/10)),y=Math.max(0,Math.min(12.999,(v[2]+70)/10)),i=x|0,j=y|0,u=x-i,w=y-j;
@@ -99,6 +107,7 @@ function build(src,ref,mode){if(mode==='pro')return pro(src,ref);
   else{const c=s.c.map((r,i)=>r.map((v,j)=>v+(i===j?4:0))),h=powSym(c,.5),hi=powSym(c,-.5);
    M=mul(mul(hi,powSym(mul(mul(h,t.c),h),.5)),hi)}
   return v=>ap(M,[v[0]-s.m[0],v[1]-s.m[1],v[2]-s.m[2]]).map((x,i)=>x+t.m[i])}
+ const thin=p=>{const k=Math.ceil(p.length/30000);return k>1?p.filter((v,i)=>i%k===0):p};src=thin(src);ref=thin(ref);
  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const Q=128,quant=a=>{a.sort((x,y)=>x-y);return Array.from({length:Q},(_,i)=>a[Math.round(i*(a.length-1)/(Q-1))])};
  const map=(x,a,b)=>{if(x<=a[0])return b[0]+x-a[0];if(x>=a[Q-1])return b[Q-1]+x-a[Q-1];
@@ -233,7 +242,7 @@ function full(max){const k=Math.min(1,max/Math.max(img.width,img.height)),c=docu
 const read=f=>createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>say('Không đọc được ảnh. Dùng JPG hoặc PNG.'));
 function match(){if(!ref)return;say('Đang phân tích ảnh mẫu…');setTimeout(()=>{
  const px=(b,max)=>{const k=Math.min(1,max/Math.max(b.width,b.height)),c=cv(Math.max(1,Math.round(b.width*k)),Math.max(1,Math.round(b.height*k))),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height)};
- refS=sample(px(ref,400).data);refLut=$('c_color').checked?makeLut(build(sample(px(img,400).data),refS,$('mode').value),$('keep').checked):null;L=null;
+ refS=sample(px(ref,900).data);refLut=$('c_color').checked?makeLut(build(sample(px(img,900).data),refS,$('mode').value),$('keep').checked):null;L=null;
  copied.forEach(k=>P[k]=0);if(copied.includes('mo'))P.ang=0;copied=['glow','blur','gr','mo'].filter(k=>$('c_'+k).checked);
  let msg='Đã áp màu mẫu.';
  if(copied.length){const a=px(img,1000),l=lutNow();if(l)applyLut(a.data,l,1);const e=estimate(a,px(ref,1000));
@@ -322,9 +331,13 @@ function paint(im,lut){const{width:W,height:H,data:d}=im,k=P.det/100;if(!k)retur
  const luma=()=>{const a=new Uint8ClampedArray(W*H);for(let i=0;i<a.length;i++)a[i]=lm(d,i*4);return a},o=luma();applyLut(d,lut,1);const m=luma(),hp=(a,p)=>4*a[p]-a[p-1]-a[p+1]-a[p-W]-a[p+W];
  for(let y=1;y<H-1;y++)for(let x=1,p=y*W+1;x<W-1;x++,p++){const a=hp(o,p),b=hp(m,p);if(Math.abs(a)>Math.abs(b)){const add=Math.max(-20,Math.min(20,k*(a-b)*.25));for(let c=0;c<3;c++)d[p*4+c]+=add}}}
 const hex=c=>'#'+toRgb(...c).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
-function palette(p){const q=p.filter((v,i)=>i%Math.max(1,p.length/3000|0)===0),s=q.slice().sort((a,b)=>a[0]-b[0]);let c=[0,1,2,3,4,5].map(i=>s[(i+.5)*s.length/6|0]),n;
- for(let it=0;it<10;it++){const sum=c.map(()=>[0,0,0,0]);for(const v of q){let b=0,m=1e9;c.forEach((x,i)=>{const d=(v[0]-x[0])**2+(v[1]-x[1])**2+(v[2]-x[2])**2;if(d<m){m=d;b=i}});for(let j=0;j<3;j++)sum[b][j]+=v[j];sum[b][3]++}
-  c=sum.map((t,i)=>t[3]?[t[0]/t[3],t[1]/t[3],t[2]/t[3]]:c[i]);n=sum.map(t=>t[3]/q.length)}
+function palette(p){const q=p.filter((v,i)=>i%Math.max(1,p.length/20000|0)===0),d2=(x,y)=>(x[0]-y[0])**2+(x[1]-y[1])**2+(x[2]-y[2])**2;
+ let c=[q[q.length>>1]];const far=q.map(v=>d2(v,c[0]));
+ while(c.length<12){let b=0;far.forEach((d,i)=>{if(d>far[b])b=i});c.push(q[b]);q.forEach((v,i)=>far[i]=Math.min(far[i],d2(v,q[b])))}
+ let n;const run=()=>{for(let it=0;it<15;it++){const sum=c.map(()=>[0,0,0,0]);for(const v of q){let b=0,m=1e9;c.forEach((x,i)=>{const d=d2(v,x);if(d<m){m=d;b=i}});for(let j=0;j<3;j++)sum[b][j]+=v[j];sum[b][3]++}
+  c=sum.map((t,i)=>t[3]?[t[0]/t[3],t[1]/t[3],t[2]/t[3]]:c[i]);n=sum.map(t=>t[3]/q.length)}};run();
+ for(;;){let m=1e9,I,J;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const d=d2(c[i],c[j]);if(d<m){m=d;I=i;J=j}}
+  if(c.length<=8&&m>64)break;const w=n[I]+n[J]||1;c[I]=c[I].map((v,k)=>(v*n[I]+c[J][k]*n[J])/w);c.splice(J,1);n.splice(J,1);run()}
  return c.map((x,i)=>[hex(x),n[i],x[0]]).filter(x=>x[1]).sort((a,b)=>a[2]-b[2])}
 function info(title,p){const box=document.createElement('div'),z=[0,0,0];p.forEach(v=>z[v[0]<33?0:v[0]<66?1:2]++);
  const g=Array.from({length:16},()=>[0,0,0,0]);p.forEach(v=>{const b=g[Math.min(15,v[0]/6.25|0)];for(let j=0;j<3;j++)b[j]+=v[j];b[3]++});
