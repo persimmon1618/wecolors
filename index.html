@@ -142,7 +142,7 @@ light:['Ánh sáng',[['exp','Phơi sáng'],['con','Tương phản'],['hi','Vùng
 color:['Màu',[['temp','Nhiệt độ'],['tint','Sắc độ'],['vib','Độ rực'],['sat','Bão hoà']]],
 hsl:['HSL',[['h','Đổi sắc'],['s','Bão hoà'],['l','Độ sáng']]],
 curve:['Đường cong',[]],
-fx:['Hiệu ứng',[['det','Giữ chi tiết',50,0],['dz','Khử mù',0,0],['cla','Độ rõ'],['shp','Làm nét',0,0],['vig','Tối góc'],['glow','Toả sáng',0,0],['blur','Làm mờ',0,0],['mo','Mờ chuyển động',0,0],['ang','Hướng mờ',0,0],['gr','Nhiễu hạt',0,0]]],
+fx:['Hiệu ứng',[['det','Giữ chi tiết',50,0],['dz','Khử mù',0,0],['cla','Độ rõ'],['shp','Nét / mềm'],['vig','Tối góc'],['glow','Toả sáng',0,0],['blur','Làm mờ',0,0],['mo','Mờ chuyển động',0,0],['ang','Hướng mờ',0,0],['gr','Nhiễu hạt',0,0]]],
 geo:['Cắt/Xoay',[['tilt','Xoay thẳng'],['ox','Dịch khung ngang'],['oy','Dịch khung dọc']]],
 shape:['Chỉnh dáng',[['size','Cỡ cọ',25,3],['pow','Lực',50,5]]],beauty:['Da & mụn',[['skin','Mịn da',0,0],['skw','Sáng da',0,0],['skr','Hồng hào',0,0],['bsize','Cỡ cọ chấm',25,3]]],book:['Công thức',[]],an:['Phân tích',[]]};
 const GR=[['Ảnh mẫu',['ref','book','an']],['Màu',['light','color','hsl','curve']],['Hiệu ứng',['fx']],['Làm đẹp',['beauty','shape']],['Cắt xoay',['geo']]];
@@ -189,13 +189,14 @@ function warp(im){if(F.every(v=>!v))return im;const{width:W,height:H,data:a}=im,
   D=c=>(F[p+c]*(1-u)+F[p+2+c]*u)*(1-v)+(F[r+c]*(1-u)+F[r+2+c]*u)*v,
   X=Math.max(0,Math.min(W-1.001,x+D(0)/sx)),Y=Math.max(0,Math.min(H-1.001,y+D(1)/sy)),x0=X|0,y0=Y|0,fx=X-x0,fy=Y-y0,b=(y0*W+x0)*4,d=b+W*4;
   for(let c=0;c<4;c++)o[i+c]=(a[b+c]*(1-fx)+a[b+4+c]*fx)*(1-fy)+(a[d+c]*(1-fx)+a[d+4+c]*fx)*fy}}return out}
-function detail(im){const{width:W,height:H,data:d}=im,cl=P.cla/100,sh=P.shp/100,vg=P.vig/100;if(!cl&&!sh&&!vg)return;
+function detail(im){const{width:W,height:H,data:d}=im,cl=P.cla/100,sh=Math.max(0,P.shp/100),vg=P.vig/100;
+ if(P.shp<0){const t=d.slice(),a=Math.min(1,-P.shp/100);box(t,W,H,Math.max(1,Math.round(Math.max(W,H)/900)));for(let i=0;i<d.length;i++)d[i]+=a*(t[i]-d[i])}if(!cl&&!sh&&!vg)return;
  let blur,bw,bh;if(cl){const k=40/Math.max(W,H);bw=Math.max(2,W*k|0);bh=Math.max(2,H*k|0);const a=new OffscreenCanvas(W,H),b=new OffscreenCanvas(bw,bh);a.getContext('2d').putImageData(im,0,0);const x=b.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(a,0,0,bw,bh);blur=x.getImageData(0,0,bw,bh).data}
- const o=sh?d.slice():null,lum=(a,i)=>.2126*a[i]+.7152*a[i+1]+.0722*a[i+2],r=W*4;
+ const o=sh?d.slice():null,lum=(a,i)=>.2126*a[i]+.7152*a[i+1]+.0722*a[i+2],r=W*4,rr=Math.max(1,Math.round(Math.max(W,H)/900));
  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){let add=0,m=1;
   if(cl){const gx=x*(bw-1)/W,gy=y*(bh-1)/H,q=gx|0,j=gy|0,u=gx-q,v=gy-j,p=(j*bw+q)*4,n=p+bw*4;
    add+=cl*.6*(lum(d,i)-((lum(blur,p)*(1-u)+lum(blur,p+4)*u)*(1-v)+(lum(blur,n)*(1-u)+lum(blur,n+4)*u)*v))}
-  if(sh&&x&&y&&x<W-1&&y<H-1)add+=sh*(4*lum(o,i)-lum(o,i-4)-lum(o,i+4)-lum(o,i-r)-lum(o,i+r))*.4;
+  if(sh&&x>=rr&&y>=rr&&x<W-rr&&y<H-rr)add+=sh*(4*lum(o,i)-lum(o,i-4*rr)-lum(o,i+4*rr)-lum(o,i-r*rr)-lum(o,i+r*rr))*.4;
   if(vg){const a=x/W*2-1,b=y/H*2-1;m=1-vg*.6*sm((a*a+b*b-.3)/1.4)}
   for(let c=0;c<3;c++)d[i+c]=(d[i+c]+add)*m}}
 const lm=(a,i)=>.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];
@@ -260,7 +261,7 @@ function align(a,b){const W=160,A=edges(grab(a,W,Math.max(8,Math.round(a.height*
   out={c:best.c,a:[X*k,Y*k,(X2-X)*k,(Y2-Y)*k],b:[(X-best.dx)/f,(Y-best.dy)/f,(X2-X)/f,(Y2-Y)/f]};return out}
 /* bảng màu học từ cặp điểm ảnh: đường cong từng kênh + lưới hiệu chỉnh 3D */
 function fitLut(S,T,mask){const M=17,curve=[0,1,2].map(c=>{const n=new Float64Array(32),sx=new Float64Array(32),sy=new Float64Array(32);for(let i=0;i<S.length;i+=4){if(!mask[i>>2])continue;const k=S[i+c]>>3;n[k]++;sx[k]+=S[i+c];sy[k]+=T[i+c]}
-  const P_=[[0,0]];for(let k=0;k<32;k++)if(n[k]>20)P_.push([sx[k]/n[k],sy[k]/n[k]]);P_.push([255,255]);for(let i=1;i<P_.length-1;i++)P_[i][1]=Math.max(P_[i][1],P_[i-1][1]);
+  const P_=[[0,0]];for(let k=0;k<32;k++)if(n[k]>4)P_.push([sx[k]/n[k],sy[k]/n[k]]);P_.push([255,255]);for(let i=1;i<P_.length-1;i++)P_[i][1]=Math.max(P_[i][1],P_[i-1][1]);
   if(P_.length>3){P_[0][1]=Math.max(0,P_[1][1]-P_[1][0]);const q=P_[P_.length-2];P_[P_.length-1][1]=Math.min(255,q[1]+255-q[0])}
   return Float32Array.from({length:256},(_,v)=>{let i=1;while(i<P_.length-1&&P_[i][0]<v)i++;const[a,b]=P_[i-1],[x,y]=P_[i];return b+(y-b)*(v-a)/(x-a||1)})});
  const G=M*M*M,w=new Float64Array(G),r=new Float64Array(G*3);
@@ -272,10 +273,24 @@ function fitLut(S,T,mask){const M=17,curve=[0,1,2].map(c=>{const n=new Float64Ar
   for(let c=0;c<3;c++){let t=curve[c][Math.round(v[c])];for(let z=0;z<8;z++){const e=[z&1,z>>1&1,z>>2];t+=e.reduce((s,u,d)=>s*(u?p[d]-q[d]:1-p[d]+q[d]),1)*V[((q[0]+e[0])+M*(q[1]+e[1])+M*M*(q[2]+e[2]))*3+c]}L[k++]=Math.max(0,Math.min(255,t))}}return L}
 /* độ chi tiết: chênh lệch giữa điểm ảnh và trung bình quanh nó, bán kính r */
 function energy(im,r,mask){const{width:W,height:H,data:d}=im;let s=0,n=0;for(let y=r;y<H-r;y+=2)for(let x=r;x<W-r;x+=2){if(!mask[y*W+x])continue;const i=(y*W+x)*4;s+=Math.abs(4*lm(d,i)-lm(d,i-r*4)-lm(d,i+r*4)-lm(d,i-r*W*4)-lm(d,i+r*W*4));n++}return s/(n||1)}
+function acut(im){const{width:W,height:H,data:d}=im,Y=Float32Array.from({length:W*H},(_,i)=>lm(d,i*4)),lap=(p,r)=>Math.abs(4*Y[p]-Y[p-r]-Y[p+r]-Y[p-r*W]-Y[p+r*W]);const E=[];
+ for(let y=3;y<H-3;y+=2)for(let x=3;x<W-3;x+=2){const p=y*W+x;E.push([lap(p,3),lap(p,1)])}E.sort((a,b)=>b[0]-a[0]);let c=0,f=0;for(let i=0;i<E.length*.15;i++){c+=E[i][0];f+=E[i][1]}return f/(c||1)}
+function matchSharp(a,b,lut){const M=Math.min(900,Math.max(a.width,a.height),Math.max(b.width,b.height)),at=x=>{const k=M/Math.max(x.width,x.height);return grab(x,Math.max(8,Math.round(x.width*k)),Math.max(8,Math.round(x.height*k)))};
+ const base_=at(a);if(lut)applyLut(base_.data,lut,1);const t=acut(at(b)),keep={cla:P.cla,shp:P.shp,vig:P.vig};P.cla=P.vig=0;
+ const gap=v=>{const im=new ImageData(base_.data.slice(),base_.width,base_.height);P.shp=v;detail(im);return Math.log(acut(im)/t)};
+ const g0=gap(0);let out=0;if(Math.abs(g0)>.1){let lo=g0>0?-100:0,hi=g0>0?0:100;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(gap(m)>0)hi=m;else lo=m}out=Math.max(-70,Math.min(40,Math.round((lo+hi)/2)))}Object.assign(P,keep);return out}
+function refine(src,b,m,k){const[x,y,w]=m.a.map(v=>v*k),A=edges(src),snap=g=>Math.abs(g-1)<.012?1:g;
+ let g=snap(w/m.b[2]),X=Math.round(x-m.b[0]*g),Y=Math.round(y-m.b[1]*g);
+ const score=(X,Y,g)=>{const ww=Math.round(b.width*g),hh=Math.round(b.height*g),B=edges(grab(b,ww,hh)),x0=Math.round(ww*.2),y0=Math.round(hh*.2);let n=0,p=0,q=0,pp=0,qq=0,pq=0;
+  for(let j=y0;j<hh-y0;j+=2)for(let i=x0;i<ww-x0;i+=2){const u=i+X,v=j+Y;if(u<1||v<1||u>=A.W-1||v>=A.H-1)continue;const a_=A.o[v*A.W+u],c=B.o[j*ww+i];n++;p+=a_;q+=c;pp+=a_*a_;qq+=c*c;pq+=a_*c}
+  return n<50?-1:(pq-p*q/n)/Math.sqrt((pp-p*p/n)*(qq-q*q/n)||1)};
+ let best=score(X,Y,g);
+ for(const[st,sg]of[[8,.008],[4,.004],[2,.002],[1,.001]])for(let go=true,n=0;go&&n<10;n++){go=false;for(const[dx,dy,dg]of[[st,0,0],[-st,0,0],[0,st,0],[0,-st,0],[0,0,sg],[0,0,-sg]]){const gg=dg?snap(g+dg):g,c=score(X+dx,Y+dy,gg);if(c>best+1e-4){best=c;X+=dx;Y+=dy;g=gg;go=true}}}
+ return{X,Y,w:Math.round(b.width*g),h:Math.round(b.height*g)}}
 function twin(a,b){const m=align(a,b);if(!m)return null;
  const s=grab(a,a.width,a.height,0,0,a.width,a.height),k=Math.min(1,900/Math.max(a.width,a.height)),W=Math.round(a.width*k),H=Math.round(a.height*k),src=grab(a,W,H),
-  [x,y,w,h]=m.a.map(v=>Math.round(v*k)),ref=new ImageData(W,H),part=grab(b,w,h,...m.b),mask=new Uint8Array(W*H);
- for(let j=0;j<h&&y+j<H;j++)for(let i=0;i<w&&x+i<W;i++){const o=((y+j)*W+x+i)*4;ref.data.set(part.data.subarray((j*w+i)*4,(j*w+i)*4+4),o);mask[(y+j)*W+x+i]=1}
+  r_=refine(src,b,m,k),mask=new Uint8Array(W*H),c_=cv(W,H),x_=c_.getContext('2d',{willReadFrequently:true});x_.imageSmoothingQuality='high';x_.drawImage(b,r_.X,r_.Y,r_.w,r_.h);const ref=x_.getImageData(0,0,W,H);
+ for(let y=Math.max(0,r_.Y);y<Math.min(H,r_.Y+r_.h);y++)for(let x=Math.max(0,r_.X);x<Math.min(W,r_.X+r_.w);x++)mask[y*W+x]=1;
  const keep={det:P.det,cla:P.cla,shp:P.shp,vig:P.vig};
  const render=(lut,e)=>{const im=new ImageData(src.data.slice(),W,H);paint(im,lut);Object.assign(P,{cla:e.cla,shp:e.shp,vig:e.vig});detail(im);if(e.glow)glow(im.data,W,H,e.glow);return im};
  const err=o=>{let s=0,n=0;const A=o.data,B=ref.data;for(let y=4;y<H-4;y+=3)for(let x=4;x<W-4;x+=3){if(!mask[y*W+x])continue;const i=(y*W+x)*4;for(const q of[0,8,-8,W*8,-W*8])if(q===0){for(let c=0;c<3;c++){const u=(A[i+c]+A[i+c+8]+A[i+c-8]+A[i+c+W*8]+A[i+c-W*8])/5,v=(B[i+c]+B[i+c+8]+B[i+c-8]+B[i+c+W*8]+B[i+c-W*8])/5;s+=Math.abs(u-v)}n++}}return s/(3*n||1)};
@@ -283,19 +298,17 @@ function twin(a,b){const m=align(a,b);if(!m)return null;
  const solve=e=>{let lut=fitLut(src.data,ref.data,mask);if(e.vig||e.glow){for(let n=0;n<2;n++){const plain=render(lut,{cla:0,shp:0,vig:0,glow:0}),fx=render(lut,e),t=ref.data.slice();for(let i=0;i<t.length;i+=4)for(let c=0;c<3;c++)t[i+c]-=fx.data[i+c]-plain.data[i+c];lut=fitLut(src.data,t,mask)}}return{lut,err:err(render(lut,e))}};
  let e={cla:0,shp:0,vig:0,glow:0},best=solve(e);
  for(const[key,vals]of[['vig',[20,40,60,80,100]],['glow',[20,40,70]],['cla',[20,40,60,-20]]]){for(const v of vals){const t={...e,[key]:v},r=solve(t);if(r.err<best.err*(key==='glow'?.9:.985)&&best.err-r.err>.05){best=r;e=t}}}
- /* độ nét: chỉ nhận thay đổi nếu đưa độ chi tiết về gần mẫu hơn */
- const t1=energy(ref,1,mask),gap=x=>Math.abs(Math.log((x+1e-6)/(t1+1e-6))),oe=()=>energy(render(best.lut,e),1,mask);let now=oe(),det=P.det;
- if(now<t1*.92){const c0=e.shp;let pick=c0;for(let v=5;v<=100;v+=5){e.shp=v;const n=oe();if(gap(n)<gap(now)){now=n;pick=v}else break}e.shp=pick}
- else if(now>t1*1.08){let pick=det;for(const v of[30,15,0]){P.det=v;const n=oe();if(gap(n)<gap(now)){now=n;pick=v}}det=P.det=pick}
- let blur=0;if(now>t1*1.6){const c=render(best.lut,e);box(c.data,W,H,1);if(gap(energy(c,1,mask))<gap(now))blur=Math.round(100/(.012*Math.max(W,H)))}
- const res={lut:best.lut,...e,det,blur,c:m.c,err:best.err};Object.assign(P,keep);return res}
+ /* độ nét/mềm: tìm liên tục mức làm độ chi tiết bằng ảnh mẫu (không phụ thuộc lệch vị trí) */
+ {const t1=energy(ref,1,mask),gap=v=>{e.shp=v;return Math.log((energy(render(best.lut,e),1,mask)+1e-6)/(t1+1e-6))},g0=gap(0);let sh=0;
+  if(Math.abs(g0)>.05){let lo=g0>0?-100:0,hi=g0>0?0:100;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(gap(m)>0)hi=m;else lo=m}sh=Math.round((lo+hi)/2)}e.shp=sh}
+ const res={lut:best.lut,...e,c:m.c,err:best.err};Object.assign(P,keep);return res}
 const read=f=>createImageBitmap(f,{imageOrientation:'from-image'}).then(trim).catch(()=>say('Không đọc được ảnh. Dùng JPG hoặc PNG.'));
 function match(){if(!ref)return;say('Đang phân tích ảnh mẫu…');setTimeout(()=>{
  copied.forEach(k=>P[k]=0);if(copied.includes('mo'))P.ang=0;copied=[];
  const tw=$('c_color').checked&&!$('keep').checked&&['pro','idt'].includes($('mode').value)?twin(img,ref):null;
  if(tw){refS=sample(grab(ref,Math.round(ref.width*Math.min(1,900/ref.width)),Math.round(ref.height*Math.min(1,900/ref.width))).data);refLut=tw.lut;L=null;
-  copied=['vig','cla','shp','glow','blur'];copied.forEach(k=>P[k]=tw[k]);P.det=tw.det;show(tab);queue();
-  const N_={vig:'tối viền',cla:'độ trong',shp:'độ nét',glow:'toả sáng',blur:'mờ'};
+  copied=['vig','cla','shp','glow'];copied.forEach(k=>P[k]=tw[k]);show(tab);queue();
+  const N_={vig:'tối viền',cla:'độ trong',shp:'nét/mềm',glow:'toả sáng',blur:'mờ'};
   say('Mẫu cùng ảnh gốc: khớp theo từng điểm ảnh. '+(copied.filter(k=>tw[k]).map(k=>N_[k]+' '+tw[k]).join(', ')||'Không thấy hiệu ứng thêm')+'.');return}
  const px=(b,max)=>{const k=Math.min(1,max/Math.max(b.width,b.height)),c=cv(Math.max(1,Math.round(b.width*k)),Math.max(1,Math.round(b.height*k))),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height)};
  refS=sample(px(ref,900).data);refLut=$('c_color').checked?makeLut(build(sample(px(img,900).data),refS,$('mode').value),$('keep').checked):null;L=null;
@@ -305,6 +318,7 @@ function match(){if(!ref)return;say('Đang phân tích ảnh mẫu…');setTimeo
   copied.forEach(k=>P[k]=e[k]);if(copied.includes('mo'))P.ang=e.ang;
   const N_={glow:'toả sáng',blur:'mờ',gr:'nhiễu',mo:'mờ chuyển động'};
   msg='Ước lượng từ ảnh mẫu: '+copied.map(k=>N_[k]+' '+(e[k]||'không thấy')).join(', ')+'. Chỉnh thêm ở tab Hiệu ứng.'}
+ if($('c_color').checked&&!copied.some(k=>k==='blur'||k==='mo')){P.shp=matchSharp(img,ref,refLut);copied.push('shp');if(P.shp)msg+=' Nét/mềm '+P.shp+'.'}
  show(tab);queue();say(msg)},30)}
 const FXK=['skin','skw','skr','bsize','det','dz','cla','shp','vig','glow','blur','mo','ang','gr'];
 let base,G={rot:0,flip:false,ratio:0},copied=[];
