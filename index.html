@@ -34,7 +34,7 @@ body.zoom .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;min-height:0;p
 <div class="row"><label class="btn file">Chọn ảnh<input type="file" id="fs" accept="image/*" ></label><button id="orig" class="">Xem gốc</button><button id="ub" disabled>↶ Hoàn tác</button><button id="rt" hidden>Ảnh mẫu</button><button id="reset" class="">Đặt lại</button></div><div id="box"><canvas id="v" hidden></canvas><canvas id="rv" hidden></canvas></div></div>
 <label id="drop" for="fs">Chọn ảnh để bắt đầu<small>Ảnh được xử lý ngay trên máy</small></label>
 <div id="work" class="sheet" hidden><button id="handle">⌄ Thu gọn công cụ</button><div id="grp"></div><div id="tabs"></div>
-<div id="ref"><div class="row"><label class="btn file">Chọn ảnh mẫu<input type="file" id="fr" accept="image/*" ></label><select id="mode"><option value="soft">Khớp nhẹ</option><option value="pro" selected>Siêu khớp</option><option value="mkl">Khớp cân bằng</option><option value="idt">Khớp sát mẫu</option></select><label><input type="checkbox" id="keep"> Giữ độ sáng gốc</label></div><div class="row">Copy:<label><input type="checkbox" class="cp" id="c_color" checked> Màu</label><label><input type="checkbox" class="cp" id="c_glow"> Toả sáng</label><label><input type="checkbox" class="cp" id="c_blur"> Mờ</label><label><input type="checkbox" class="cp" id="c_gr" checked> Nhiễu hạt</label><label><input type="checkbox" class="cp" id="c_mo"> Mờ chuyển động</label></div></div>
+<div id="ref"><div class="row"><label class="btn file">Chọn ảnh mẫu<input type="file" id="fr" accept="image/*" ></label><label>Chỉnh màu video<input type="file" id="fv" accept="video/*"></label><a id="vdl" hidden>Tải video đã chỉnh</a><select id="mode"><option value="soft">Khớp nhẹ</option><option value="pro" selected>Siêu khớp</option><option value="mkl">Khớp cân bằng</option><option value="idt">Khớp sát mẫu</option><option value="life">Đời thường (giữ da)</option></select><label><input type="checkbox" id="keep"> Giữ độ sáng gốc</label></div><div class="row">Copy:<label><input type="checkbox" class="cp" id="c_color" checked> Màu</label><label><input type="checkbox" class="cp" id="c_glow"> Toả sáng</label><label><input type="checkbox" class="cp" id="c_blur"> Mờ</label><label><input type="checkbox" class="cp" id="c_gr" checked> Nhiễu hạt</label><label><input type="checkbox" class="cp" id="c_mo"> Mờ chuyển động</label></div></div>
 <div id="hsl" class="row"></div><div id="geo" class="row"></div><div id="shape"><div class="row" id="tools"></div></div>
 <div id="curve"><canvas id="cu" width="300" height="300" style="display:block;margin:10px auto;max-width:220px;width:100%;touch-action:none;border:1px solid #666;border-radius:14px;color:#cfe67a"></canvas><div class="row"><button id="cur0" class="">Đường thẳng</button></div></div>
 <div id="book"><div class="row"><input id="rn" placeholder="Tên công thức"><button id="rs" class="go">Lưu công thức</button></div><div class="row"><select id="rl"></select><button id="ra" class="">Áp dụng</button><button id="rd" class="">Xoá</button><button id="rx" class="">Xuất</button><label class="btn file">Nhập<input type="file" id="ri" accept=".json"></label></div><div class="row"><label class="btn file">Xử lý nhiều ảnh<input type="file" id="bf" accept="image/*" multiple></label><label><input type="checkbox" id="each"> Khớp riêng từng ảnh</label></div></div>
@@ -115,7 +115,22 @@ function toneOf(p){const bins=Array.from({length:21},()=>[[],[]]);
 function toneFix(lut,T,w){if(!w)return lut;for(let k=0;k<lut.length;k+=3){const c=toLab(lut[k],lut[k+1],lut[k+2]);
   if(T.neutral&&w===1){const v=255*Math.min(1,Math.max(0,gam(Math.max(0,fi((c[0]+16)/116)))));lut[k]=lut[k+1]=lut[k+2]=v}
   else{const[a,b]=T.at(c[0]);lut.set(toRgb(c[0],c[1]+(a-c[1])*w,c[2]+(b-c[2])*w),k)}}return lut}
-function refTable(src,ref,mode,keep){const T=toneOf(ref);return toneFix(makeLut(build(src,ref,mode),keep),T,T.w)}
+function refTable(src,ref,mode,keep){const T=toneOf(ref);return toneFix(mode==='life'?lifeTable(src,ref,keep):makeLut(build(src,ref,mode),keep),T,T.w)}
+/* đời thường: chép chủ yếu cách chỉnh (sáng tối, ám màu, độ đậm), ít chép màu vật thể, giữ màu da */
+function lifeTable(src,ref,keep){const q=(v,f)=>v[(v.length-1)*f|0],Ls=p=>p.map(x=>x[0]).sort((a,b)=>a-b),la=Ls(src),lb=Ls(ref),Q=[.01,.1,.25,.5,.75,.9,.99],
+ xs=[0,...Q.map(f=>q(la,f)),100],ys=[0,...Q.map(f=>q(la,f)+.5*(q(lb,f)-q(la,f))),100],
+ tone=L=>{let i=1;while(i<8&&xs[i]<L)i++;return ys[i-1]+(ys[i]-ys[i-1])*(L-xs[i-1])/((xs[i]-xs[i-1])||1)},
+ cast=p=>[20,50,80].map(c=>{let A=0,B=0,W=1e-9;for(const v of p){const w=Math.exp(-(((v[0]-c)/22)**2)-(Math.hypot(v[1],v[2])/18)**2);A+=v[1]*w;B+=v[2]*w;W+=w}return[A/W,B/W]}),ca=cast(src),cb=cast(ref),
+ mc=p=>q(p.map(x=>Math.hypot(x[1],x[2])).sort((a,b)=>a-b),.5)+4,sat=Math.max(.8,Math.min(1.3,Math.sqrt(mc(ref)/mc(src)))),
+ ramp=(v,a,b,c,d)=>Math.max(0,Math.min(1,(v-a)/(b-a),(d-v)/(d-c))),
+ id=makeLut(v=>v,false),out=makeLut(build(src,ref,'pro'),keep);
+ for(let k=0;k<out.length;k+=3){const c=toLab(id[k],id[k+1],id[k+2]),p=toLab(out[k],out[k+1],out[k+2]),i=c[0]<50?0:1,t=Math.max(0,Math.min(1,(c[0]-(i?50:20))/30)),
+   d=[0,1].map(n=>(cb[i][n]-ca[i][n])*(1-t)+(cb[i+1][n]-ca[i+1][n])*t);
+  const o=[keep?c[0]:Math.max(c[0]-12,.7*tone(c[0])+.3*p[0]),.7*(c[1]*sat+d[0])+.3*p[1],.7*(c[2]*sat+d[1])+.3*p[2]];
+  const w=.85*ramp(Math.atan2(c[2],c[1])*180/Math.PI,8,25,65,82)*ramp(Math.hypot(c[1],c[2]),5,12,45,62)*ramp(c[0],12,30,85,96);
+  if(w){const g=[keep?c[0]:Math.max(o[0],c[0]-3),c[1]*sat+d[0]*.3,c[2]*sat+d[1]*.3];for(let n=0;n<3;n++)o[n]+=(g[n]-o[n])*w}
+  out.set(toRgb(o[0],o[1],o[2]),k)}
+ return out}
 function build(src,ref,mode){if(mode==='pro')return pro(src,ref,Math.min(.7,toneOf(ref).res/Math.max(1,toneOf(src).res)));
  if(mode!=='idt'){const s=stats(src),t=stats(ref);let M;
   if(mode==='soft'){M=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)M[i][i]=Math.min(2,Math.sqrt(t.c[i][i]/(s.c[i][i]+4)))}
@@ -371,7 +386,7 @@ const px=(b,max)=>{const k=Math.min(1,max/Math.max(b.width,b.height)),c=shrink(b
 function match(){if(!ref)return;say('Đang phân tích ảnh mẫu…');setTimeout(()=>{try{
  copied.forEach(k=>P[k]=0);if(copied.includes('mo'))P.ang=0;copied=[];noiseInfo=null;
  const wantN=$('c_gr').checked,refN=px(ref,1000),
-  tw=$('c_color').checked&&!$('keep').checked&&['pro','idt'].includes($('mode').value)?twin(img,ref,wantN?refN:null):null;
+  tw=$('c_color').checked&&!$('keep').checked&&['pro','idt','life'].includes($('mode').value)?twin(img,ref,wantN?refN:null):null;
  refS=sample(px(ref,900).data);
  if(tw){refLut=tw.lut;L=null;noiseInfo=tw.noise;
   copied=['vig','cla','shp','glow','blur','mo','nr','gr','grs'];copied.forEach(k=>P[k]=tw[k]||0);if(tw.mo)P.ang=tw.ang;show(tab);queue();
@@ -433,6 +448,24 @@ $('v').onpointerup=$('v').onpointercancel=e=>{pts.delete(e.pointerId);last=null;
 let dl=null;async function save(name,data){try{if(dl)await dl.save({filename:name,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click()}say('Đã gửi file để lưu.')}catch(e){say('Chưa lưu được ('+(e.code||e.message)+').')}}
 $('save').onclick=()=>{say('Đang xuất ảnh cỡ gốc, vui lòng chờ…');setTimeout(()=>{try{const[c,x]=full(1e9),im=x.getImageData(0,0,c.width,c.height);if(!im.data[3])throw 0;L=L||lutNow();x.putImageData(process(im),0,0);
  const png=$('fmt').value==='png';c.toBlob(b=>b?save('anh-da-chinh.'+(png?'png':'jpg'),b):say('Máy không đủ bộ nhớ để xuất cỡ này.'),png?'image/png':'image/jpeg',1)}catch(e){say('Máy không đủ bộ nhớ để xuất cỡ gốc. Hãy thử trên máy tính.')}},50)};
+/* video: áp bảng màu bằng WebGL rồi ghi lại theo thời gian thực */
+async function videoGrade(file,lut,ac){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(file);
+ await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('máy không đọc được video này'))});
+ const k=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,c=cv(W,H),g=c.getContext('webgl2');if(!g)throw Error('máy không hỗ trợ WebGL2');
+ const pr=g.createProgram();for(const[t,src]of[[g.VERTEX_SHADER,'#version 300 es\nout vec2 u;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0,1);}'],
+  [g.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp sampler3D;in vec2 u;uniform sampler2D f;uniform sampler3D l;out vec4 o;void main(){vec3 c=texture(f,u).rgb;o=vec4(texture(l,c*'+((N-1)/N).toFixed(8)+'+'+(.5/N).toFixed(8)+').rgb,1);}']]){const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+ g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('không khởi tạo được bộ xử lý video');g.useProgram(pr);
+ const tex=(unit,type)=>{g.activeTexture(g.TEXTURE0+unit);g.bindTexture(type,g.createTexture());for(const[a,b]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(type,a,b)};
+ tex(1,g.TEXTURE_3D);g.texParameteri(g.TEXTURE_3D,g.TEXTURE_WRAP_R,g.CLAMP_TO_EDGE);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage3D(g.TEXTURE_3D,0,g.RGB8,N,N,N,0,g.RGB,g.UNSIGNED_BYTE,Uint8Array.from(lut,x=>Math.round(x)));
+ tex(0,g.TEXTURE_2D);g.uniform1i(g.getUniformLocation(pr,'l'),1);
+ const stream=c.captureStream(30),dst=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:Math.min(16e6,W*H*8)}),parts=[];
+ rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+ const draw=()=>{g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,v);g.drawArrays(g.TRIANGLES,0,3)},loop=()=>{if(v.ended)return;draw();say('Đang xử lý video… '+Math.round(v.currentTime/(v.duration||1)*100)+'% (giữ màn hình mở)');requestAnimationFrame(loop)};
+ await ac.resume();draw();const end=new Promise(ok=>v.onended=ok),stop=new Promise(ok=>rec.onstop=ok);rec.start(1000);await v.play();loop();await end;rec.stop();await stop;
+ const a=$('vdl');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='wecolors.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false;say('Xong. Bấm "Tải video đã chỉnh".')}
+$('fv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const l=lutNow();if(!l)return say('Hãy chọn ảnh mẫu hoặc chỉnh màu trước.');$('vdl').hidden=true;const ac=new AudioContext();
+ try{await videoGrade(f,l,ac)}catch(x){say('Lỗi video: '+x.message)}finally{ac.close()}};
 $('lutb').onclick=()=>{L=L||lutNow();if(!L)return say('Chưa có chỉnh màu nào để lưu.');save('wecolors.cube.txt',new Blob([cube(L.map(v=>v),1)],{type:'text/plain'}))};
 function curve(x){const y=i=>clamp(i/4+P['c'+i]/200),i=Math.min(3,x*4|0),t=x*4-i,b=y(i),c=y(i+1),a=i?y(i-1):2*b-c,d=i<3?y(i+2):2*c-b;
  return clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))))}
