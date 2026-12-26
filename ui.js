@@ -16,11 +16,17 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fix
 #box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}#box #v{max-height:100%;max-width:100%;min-height:0;margin:0}
 #drop{flex:1;height:auto;min-height:0}#work{flex:0 0 40dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:0}
 #handle,#grp,#tabs,#studio{display:none!important}
-#strip{position:sticky;top:0;z-index:4;background:#0d0d0d;display:flex;gap:4px;overflow-x:auto;padding:10px 0 6px}
+#strip{position:sticky;top:0;z-index:4;background:#100c06;display:flex;gap:4px;overflow-x:auto;padding:10px 0 6px}
 #strip button,nav button,#zst [data-k]{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;font-size:11px;line-height:1.2;white-space:nowrap;border-radius:14px}
-#strip button{flex:0 0 auto;min-width:66px;padding:7px 6px}#strip button[aria-pressed=true]{background:#cfe67a;color:#161d05}
+#strip button{flex:0 0 auto;min-width:66px;padding:7px 6px}#strip button[aria-pressed=true]{background:#f2c14e;color:#1a1202}
 svg{width:23px;height:23px;flex:none}nav{position:static;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}nav button{padding:6px 2px;flex:1}#msg{bottom:calc(80px + env(safe-area-inset-bottom))}
-body[data-m=save] #work>:not(#savebox){display:none!important}body:not([data-m=save]) #savebox{display:none}</style>`);
+body[data-m=save] #work>:not(#savebox){display:none!important}body:not([data-m=save]) #savebox{display:none}
+body{background:#080603;color:#f6ead0;color-scheme:dark}
+header{background:#120d06;color:#f6ead0;border:1px solid #f2c14e44}.brand{display:flex;align-items:center;gap:8px}.brand img{width:28px;height:28px;border-radius:8px}.brand b{font-weight:400;color:#f2c14e}
+.btn,button,select,input:not([type=range]):not([type=checkbox]){border-color:#f2c14e55}
+nav{background:#100c06;color:#c9b481;border-top:1px solid #f2c14e33}.sheet{background:#100c06}#strip{color:#c9b481}
+nav button[aria-pressed=true],#strip button[aria-pressed=true],#work button[aria-pressed=true]:not(.x),#zst [data-k].on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
+.go{background:linear-gradient(135deg,#ffe29a,#e0a526)!important}#grid figure{background:#18110a}input[type=checkbox]{accent-color:#f2c14e}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
 const nav=document.querySelector('nav'),btn=(k,t)=>`${ico(k)}<span>${t}</span>`;
 $('work').insertAdjacentHTML('afterbegin','<div id="strip"></div>');
 const box=document.createElement('div');box.id='savebox';box.append($('save').parentElement);$('work').append(box);

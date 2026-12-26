@@ -1,44 +1,44 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WeColors</title><meta name="theme-color" content="#f4f4f6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0 auto;max-width:520px;background:#f4f4f6;color:#111;font:300 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));color-scheme:light}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WeColors</title><meta name="theme-color" content="#080603"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-v2.png"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:520px;background:#080603;color:#111;font:300 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));color-scheme:light}
 header{display:flex;align-items:center;justify-content:space-between;margin:8px 12px;padding:10px 20px;background:#fff;border-radius:28px;font-size:19px;font-weight:400}
-.top{position:sticky;top:0;z-index:2;background:#f4f4f6;padding-top:env(safe-area-inset-top)}
+.top{position:sticky;top:0;z-index:2;background:#080603;padding-top:env(safe-area-inset-top)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.top .row{justify-content:center;margin:6px}
 .btn,button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:transparent;border:1px solid #8886;border-radius:22px;padding:8px 14px;cursor:pointer}
 .file input{position:absolute;opacity:0;width:1px}
-.go{background:#cfe67a!important;color:#161d05!important;border:0!important;font-weight:500}
+.go{background:#f2c14e!important;color:#1a1202!important;border:0!important;font-weight:500}
 #box{overflow:hidden;margin:0 12px}#v{display:block;margin:auto;max-width:100%;max-height:40dvh;touch-action:none;transform-origin:0 0;border-radius:14px}
-#drop{display:flex;flex-direction:column;justify-content:flex-end;height:52dvh;margin:12px;padding:24px;border-radius:28px;color:#fff;font-size:24px;background:radial-gradient(circle at 60% 38%,#dcef8c,#728a22 26%,#27330a 55%,#171d07)}
+#drop{display:flex;flex-direction:column;justify-content:flex-end;height:52dvh;margin:12px;padding:24px;border-radius:28px;color:#fff;font-size:24px;background:radial-gradient(circle at 60% 38%,#ffe29a,#b07d16 26%,#2f1c04 55%,#0f0902)}
 .sheet{background:#0d0d0d;color:#f2f2f2;border-radius:28px 28px 0 0;padding:14px 16px 24px;margin-top:8px;min-height:40dvh;color-scheme:dark}
 #tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-#tabs button{flex:0 0 92px;height:72px;display:flex;align-items:flex-end;text-align:left;padding:8px 10px;line-height:1.2;font-size:13px;border:0;border-radius:18px;background:radial-gradient(circle at 70% 25%,#a9c052,#3a4a10 45%,#1d2508)}
-#tabs button[aria-pressed=true]{background:radial-gradient(circle at 70% 25%,#fbffe6,#cfe67a 55%,#9ab53a);color:#161d05;font-weight:500}
+#tabs button{flex:0 0 92px;height:72px;display:flex;align-items:flex-end;text-align:left;padding:8px 10px;line-height:1.2;font-size:13px;border:0;border-radius:18px;background:radial-gradient(circle at 70% 25%,#c99a2e,#4a3208 45%,#221703)}
+#tabs button[aria-pressed=true]{background:radial-gradient(circle at 70% 25%,#fff6dc,#f2c14e 55%,#c48a14);color:#1a1202;font-weight:500}
 button[aria-pressed=true]:not(#tabs button){background:#f2f2f2;color:#111}
-#sl label{display:block;margin-top:14px}#sl output{float:right;color:#cfe67a}
-input[type=range]{width:100%;height:32px;accent-color:#cfe67a}
+#sl label{display:block;margin-top:14px}#sl output{float:right;color:#f2c14e}
+input[type=range]{width:100%;height:32px;accent-color:#f2c14e}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;margin:0;padding:8px 14px;background:#222e;color:#fff;border-radius:16px;font-size:13px;pointer-events:none}#msg:empty{display:none}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#0d0d0d;color:#eee}
 nav button{flex:1;max-width:160px;border:0}nav button[aria-pressed=true]{background:#f2f2f2;color:#111}
 .page{padding:4px 16px}.page input:not([type=file]){width:100%}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#grid figure{margin:0;background:#fff;border-radius:20px;padding:6px}#grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:15px}</style><style>body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:400;background:linear-gradient(180deg,#fbfbf8,#eef0e6 60%,#e6eadb) fixed}
-.top{background:linear-gradient(#fbfbf8 75%,#fbfbf8e8)}header{box-shadow:0 8px 28px #0001;font-weight:600}button,.btn{transition:.2s;white-space:nowrap;-webkit-user-select:none;user-select:none}button:disabled{opacity:.35}
-.top .row{gap:4px;flex-wrap:nowrap}.top .row>*{font-size:12px;padding:7px 8px;background:linear-gradient(#fff,#f2f3ec);border-color:#0000001a}
-.sheet{background:linear-gradient(180deg,#262b12,#13150a 130px,#0a0b07);border-radius:34px 34px 0 0;box-shadow:0 -10px 30px #0002;padding-top:6px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#grid figure{margin:0;background:#fff;border-radius:20px;padding:6px}#grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:15px}</style><style>body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:400;background:linear-gradient(180deg,#0d0a05,#0b0804 60%,#050402) fixed}
+.top{background:linear-gradient(#0d0a05 75%,#fbfbf8e8)}header{box-shadow:0 8px 28px #0001;font-weight:600}button,.btn{transition:.2s;white-space:nowrap;-webkit-user-select:none;user-select:none}button:disabled{opacity:.35}
+.top .row{gap:4px;flex-wrap:nowrap}.top .row>*{font-size:12px;padding:7px 8px;background:linear-gradient(#fff,#0d0a05);border-color:#0000001a}
+.sheet{background:linear-gradient(180deg,#2b1e06,#140e04 130px,#070502);border-radius:34px 34px 0 0;box-shadow:0 -10px 30px #0002;padding-top:6px}
 #handle{display:block;margin:0 auto 6px;border:0;font-size:12px;opacity:.65;padding:4px 20px}
-#grp{display:flex;background:#ffffff12;border-radius:24px;padding:4px;margin:0 0 10px;gap:0}#grp button{flex:1;border:0;padding:8px 2px;font-size:12px}#grp button[aria-pressed=true]{background:linear-gradient(135deg,#f3ffc9,#c6e05f)!important;color:#161d05!important;font-weight:600}
-#tabs button{flex:none;height:auto;align-items:center;padding:8px 16px;background:linear-gradient(145deg,#343c14,#1a1e0a)}
+#grp{display:flex;background:#ffffff12;border-radius:24px;padding:4px;margin:0 0 10px;gap:0}#grp button{flex:1;border:0;padding:8px 2px;font-size:12px}#grp button[aria-pressed=true]{background:linear-gradient(135deg,#fff0c2,#e8ac2c)!important;color:#1a1202!important;font-weight:600}
+#tabs button{flex:none;height:auto;align-items:center;padding:8px 16px;background:linear-gradient(145deg,#3d2a07,#1c1303)}
 #sl label{background:linear-gradient(135deg,#ffffff0f,#ffffff05);border-radius:18px;padding:10px 14px;margin-top:8px}
-nav{background:linear-gradient(#171a0e,#0a0b07);border-radius:26px 26px 0 0}
+nav{background:linear-gradient(#18110a,#070502);border-radius:26px 26px 0 0}
 #box{position:relative}#rv{position:absolute;right:6px;top:6px;width:28%;max-height:45%;object-fit:contain;border:2px solid #fff;border-radius:14px;box-shadow:0 6px 20px #0005;z-index:3}#rv.big{width:60%;max-height:90%}
 body.zoom header,body.zoom nav{display:none}body.zoom{padding-bottom:60px}body.zoom #v{max-height:calc(100dvh - 130px)}body.zoom #box{height:calc(100dvh - 120px)}
 body.zoom .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;min-height:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}body.zoom .sheet>:not(#handle){display:none}.top .row{overflow-x:auto;justify-content:safe center}#vbar{flex-wrap:nowrap;align-items:center;margin:4px 12px}#vbar[hidden]{display:none}#vseek{flex:1;min-width:0}
 body.vid #grp button:nth-child(n+4),body.vid #fmt,body.vid #tolib,body.vid label:has(#bf),body.vid label:has(#each){display:none}
-body.zoom.vid #v{max-height:calc(100dvh - 180px)}body.zoom.vid #box{height:calc(100dvh - 170px)}</style></head><body><div id="edit"><div class="top"><header><span>✿ WeColors</span><small id="who"></small></header>
+body.zoom.vid #v{max-height:calc(100dvh - 180px)}body.zoom.vid #box{height:calc(100dvh - 170px)}</style></head><body><div id="edit"><div class="top"><header><span class="brand"><img src="icon-v2.png" alt=""><span>We<b>Colors</b></span></span><small id="who"></small></header>
 <div class="row"><label class="btn file">Chọn ảnh<input type="file" id="fs" accept="image/*" ></label><label class="btn file">Chọn video<input type="file" id="fvid" accept="video/*"></label><button id="orig" class="">Gốc</button><button id="ub" disabled aria-label="Hoàn tác">↶</button><button id="rt" hidden>Mẫu</button><button id="reset" class="">Đặt lại</button></div><div id="box"><canvas id="v" hidden></canvas><canvas id="rv" hidden></canvas></div><div id="vbar" class="row" hidden><button id="vplay">▶</button><input type="range" id="vseek" min="0" step="0.01" value="0"><small id="vt"></small><button id="vmute">🔇</button></div></div>
 <label id="drop" for="fs">Chọn ảnh để bắt đầu<small>Ảnh được xử lý ngay trên máy</small></label>
 <div id="work" class="sheet" hidden><button id="handle">⌄ Thu gọn công cụ</button><div id="grp"></div><div id="tabs"></div>
 <div id="ref"><div class="row"><label class="btn file">Chọn ảnh mẫu<input type="file" id="fr" accept="image/*" ></label><select id="mode"><option value="soft">Khớp nhẹ</option><option value="pro" selected>Siêu khớp</option><option value="mkl">Khớp cân bằng</option><option value="idt">Khớp sát mẫu</option><option value="life">Đời thường (giữ da)</option></select><label>Độ sát mẫu (Đời thường)<input type="range" id="near" min="0" max="100" value="65"></label><label><input type="checkbox" id="keep"> Giữ độ sáng gốc</label></div><div class="row">Copy:<label><input type="checkbox" class="cp" id="c_color" checked> Màu</label><label><input type="checkbox" class="cp" id="c_glow"> Toả sáng</label><label><input type="checkbox" class="cp" id="c_blur"> Mờ</label><label><input type="checkbox" class="cp" id="c_gr" checked> Nhiễu hạt</label><label><input type="checkbox" class="cp" id="c_mo"> Mờ chuyển động</label></div></div>
 <div id="hsl" class="row"></div><div id="geo" class="row"></div><div id="shape"><div class="row" id="tools"></div></div>
-<div id="curve"><canvas id="cu" width="300" height="300" style="display:block;margin:10px auto;max-width:220px;width:100%;touch-action:none;border:1px solid #666;border-radius:14px;color:#cfe67a"></canvas><div class="row"><button id="cur0" class="">Đường thẳng</button></div></div>
+<div id="curve"><canvas id="cu" width="300" height="300" style="display:block;margin:10px auto;max-width:220px;width:100%;touch-action:none;border:1px solid #666;border-radius:14px;color:#f2c14e"></canvas><div class="row"><button id="cur0" class="">Đường thẳng</button></div></div>
 <div id="book"><div class="row"><input id="rn" placeholder="Tên công thức"><button id="rs" class="go">Lưu công thức</button></div><div class="row"><select id="rl"></select><button id="ra" class="">Áp dụng</button><button id="rd" class="">Xoá</button><button id="rx" class="">Xuất</button><label class="btn file">Nhập<input type="file" id="ri" accept=".json"></label></div><div class="row"><label class="btn file">Xử lý nhiều ảnh<input type="file" id="bf" accept="image/*" multiple></label><label><input type="checkbox" id="each"> Khớp riêng từng ảnh</label></div></div>
 <div id="an"><p id="sc"></p><canvas id="hg" width="320" height="120" style="width:100%;border:1px solid #555;border-radius:14px"></canvas><small>Trái tối nhất → phải sáng nhất. Xanh: ảnh đang chỉnh, cam: ảnh mẫu. Chạm vào ảnh để lấy mã màu.</small><div id="pl"></div></div>
 <div id="beauty"><div class="row" id="btools"></div><small>Chọn công cụ rồi chạm vào vết cần sửa. Phóng to để chấm chính xác.</small></div>
@@ -571,7 +571,7 @@ function info(title,p){const box=document.createElement('div'),z=[0,0,0];p.forEa
  box.innerHTML=`<p><b>${title}</b><br>Tối ${Math.round(z[0]*100/p.length)}% · Trung ${Math.round(z[1]*100/p.length)}% · Sáng ${Math.round(z[2]*100/p.length)}%</p><div style="height:28px;border-radius:14px;background:linear-gradient(90deg,${g.filter(b=>b[3]>p.length*.002).map(b=>hex([b[0]/b[3],b[1]/b[3],b[2]/b[3]])).join()})"></div><div class="row"></div>`;
  for(const[h,n]of palette(p)){const e=document.createElement('button');e.innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${h};border:1px solid #888"></span> ${h} · ${Math.round(n*100)}%`;e.onclick=()=>navigator.clipboard.writeText(h).then(()=>say('Đã chép '+h),()=>say(h));box.lastChild.append(e)}return box}
 function analyze(){if(!cur||tab!=='an')return;const a=sample(cur.data),x=$('hg').getContext('2d'),H=refS?[hist(a,64),hist(refS,64)]:[hist(a,64)],top=Math.max(...H.flat());x.clearRect(0,0,320,120);
- H.forEach((h,k)=>{x.strokeStyle=k?'#ff9d5c':'#cfe67a';x.lineWidth=2;x.beginPath();h.forEach((v,i)=>x.lineTo(i*320/63,118-v/top*110));x.stroke()});
+ H.forEach((h,k)=>{x.strokeStyle=k?'#ff9d5c':'#f2c14e';x.lineWidth=2;x.beginPath();h.forEach((v,i)=>x.lineTo(i*320/63,118-v/top*110));x.stroke()});
  $('sc').textContent=refS?`Trùng phân bố với ảnh mẫu: sáng tối ${score(a,refS)[0]}%, màu ${score(a,refS)[1]}%`:'Chọn ảnh mẫu để so sánh.';
  const n1=noiseStat(cur),n2=noiseInfo&&noiseInfo.r,nt=n=>n.ok?n.s.toFixed(1):'không đo được';$('sc').textContent+=` · Nhiễu (độ lệch chuẩn): ảnh đang chỉnh ${nt(n1)}${n2?', ảnh mẫu '+nt(n2):''}`;
  $('pl').innerHTML='';$('pl').append(info('Ảnh đang chỉnh',a));if(refS)$('pl').append(info('Ảnh mẫu',refS))}
@@ -609,4 +609,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=4"></script><script src="tools.js?v=4"></script><script src="ui.js?v=4"></script></body></html>
+<script src="cloud.js?v=5"></script><script src="tools.js?v=5"></script><script src="ui.js?v=5"></script></body></html>
