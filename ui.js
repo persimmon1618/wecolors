@@ -5,7 +5,7 @@ fix:'M4 20l11-11M14 4v3M12.5 5.500h3M19 9v4M17 11h4M7 4v4M5 6h4',down:'M12 3v12M
 ref:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9h.01',book:'M6 3h13v18H6a2 2 0 0 1 0-4h13M9 7h6M9 11h4',an:'M4 20V11M10 20V4M16 20v-7M22 20H2',
 light:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',color:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 10v7',hsl:'M9 15a6 6 0 1 1 6-6M15 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12z',
 curve:'M4 4v16h16M4 20C13 19 10 7 20 5',fx:'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',geo:'M7 2v15h15M2 7h15v15',beauty:'M12 3a8 9 0 1 0 0 18 8 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15q3 2 6 0',shape:'M7 3c0 9 1 14 5 18 4-4 5-9 5-18M2 12h4M22 12h-4',
-back:'M3 5h18v14H3zM3 15l5-4 5 5 3-3 5 4',hide:'M4 4h5v5H4zM15 4h5v5h-5zM9 9h6v6H9zM4 15h5v5H4zM15 15h5v5h-5z',heal:'M4 16l10-10 6 6-8 8H8zM9 11l6 6M12 20h8',bg:'M12 7a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM6 21c1-4 3-5 6-5s5 1 6 5M3 7V3h4M17 3h4v4',dbl:'M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM15 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12z',
+back:'M3 5h18v14H3zM3 15l5-4 5 5 3-3 5 4',hide:'M4 4h5v5H4zM15 4h5v5h-5zM9 9h6v6H9zM4 15h5v5H4zM15 15h5v5h-5z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M5 5l2 2M2 12h3M19 5l-2 2M4 21h16',aura:'M12 7a4 4 0 0 1 4 4v3H8v-3a4 4 0 0 1 4-4zM6 20c1-3 3-4 6-4s5 1 6 4M12 2v2M4 6l2 1M20 6l-2 1',frame:'M3 4h18v16H3zM12 4v16M12 12h9',heal:'M4 16l10-10 6 6-8 8H8zM9 11l6 6M12 20h8',bg:'M12 7a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM6 21c1-4 3-5 6-5s5 1 6 5M3 7V3h4M17 3h4v4',dbl:'M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM15 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12z',
 text:'M5 7V4h14v3M12 4v16M8 20h8',sharp:'M12 3l9 17H3zM12 9v11',face:'M6 4c-1 9 1 13 6 17 5-4 7-8 6-17M9 9h.01M15 9h.01M10 15h4',make:'M9 21h6v-8H9zM10 13V6l4-3v10'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${I[k]}"/></svg>`;
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -47,8 +47,8 @@ nav.insertAdjacentHTML('afterbegin','<button id="n_fix"></button><button id="n_s
 nav.prepend($('n_edit'),$('n_fix'),$('n_save'));
 for(const[id,k,t]of[['n_edit','copy','Copy màu'],['n_fix','fix','Xưởng sửa'],['n_save','down','Lưu ảnh'],['n_lib','lib','Thư viện'],['n_acc','acc','Tài khoản']])$(id).innerHTML=btn(k,t);
 const COPY=[['ref','Ảnh mẫu'],['book','Công thức'],['an','Phân tích']],
-FIX=[['geo','Cắt xoay'],['light','Ánh sáng'],['color','Màu'],['hsl','HSL'],['curve','Đường cong'],['fx','Hiệu ứng'],['sharp','Làm nét'],['heal','Xoá vật'],['bg','Tách nền'],['back','Nền mới'],['hide','Che mờ'],['beauty','Da & mụn'],['shape','Chỉnh dáng'],['face','Nắn mặt'],['make','Trang điểm'],['text','Chữ'],['dbl','Phơi sáng kép']],
-STUDIO=['sharp','heal','bg','back','hide','face','make','text','dbl'];
+FIX=[['geo','Cắt xoay'],['light','Ánh sáng'],['color','Màu'],['hsl','HSL'],['curve','Đường cong'],['fx','Hiệu ứng'],['sharp','Làm nét'],['heal','Xoá vật'],['bg','Tách nền'],['back','Nền mới'],['hide','Che mờ'],['beauty','Da & mụn'],['shape','Chỉnh dáng'],['face','Nắn mặt'],['make','Trang điểm'],['frame','Khung ghép'],['sun','Thêm nắng'],['aura','Toả sáng'],['text','Chữ'],['dbl','Phơi sáng kép']],
+STUDIO=['frame','sun','aura','sharp','heal','bg','back','hide','face','make','text','dbl'];
 let m='copy';const isCopy=t=>COPY.some(c=>c[0]===t);
 function paint(){document.body.dataset.m=m;const s=$('strip'),at=s.scrollLeft;s.innerHTML=(m==='fix'?FIX:COPY).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===tab}">${btn(k,t)}</button>`).join('');s.scrollLeft=at;
  if(!$('edit').hidden)for(const[id,v]of[['n_edit','copy'],['n_fix','fix'],['n_save','save']])$(id).setAttribute('aria-pressed',v===m)}
