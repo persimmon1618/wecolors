@@ -20,7 +20,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fix
 #strip button,nav button,#zst [data-k]{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;font-size:11px;line-height:1.2;white-space:nowrap;border-radius:14px}
 #strip button{flex:0 0 auto;min-width:66px;padding:7px 6px}#strip button[aria-pressed=true]{background:#f2c14e;color:#1a1202}
 svg{width:23px;height:23px;flex:none}nav{position:static;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}nav button{padding:6px 2px;flex:1}#msg{bottom:calc(80px + env(safe-area-inset-bottom))}
-body[data-m=save] #work>:not(#savebox){display:none!important}body:not([data-m=save]) #savebox{display:none}
+body[data-m=save] #work>:not(#savebox):not(#fold){display:none!important}body:not([data-m=save]) #savebox{display:none}
 body{background:#080603;color:#f6ead0;color-scheme:dark}
 header{background:#120d06;color:#f6ead0;border:1px solid #f2c14e44}.brand{display:flex;align-items:center;gap:8px}.brand img{width:28px;height:28px;border-radius:8px}.brand b{font-weight:400;color:#f2c14e}
 .btn,button,select,input:not([type=range]):not([type=checkbox]){border-color:#f2c14e55}
@@ -30,9 +30,13 @@ nav button[aria-pressed=true],#strip button[aria-pressed=true],#work button[aria
 body{top:0;bottom:0;height:auto;touch-action:pan-x pan-y}input,select,textarea{font-size:16px!important}
 nav{flex:none;padding:10px 4px calc(12px + env(safe-area-inset-bottom))}nav button{min-height:70px;justify-content:center;gap:6px;font-size:13px}nav svg{width:30px;height:30px}
 #strip button{min-width:76px;font-size:12.5px;padding:9px 8px}#strip svg{width:27px;height:27px}#msg{bottom:calc(100px + env(safe-area-inset-bottom))}
-.top>.row:not(#vbar){flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 12px;overflow:visible}
-.top>.row:not(#vbar)>*{flex:1 1 17%;display:flex;align-items:center;justify-content:center;min-height:48px;font-size:16px;padding:8px 10px;white-space:nowrap}
-.top>.row:not(#vbar)>.file{flex-basis:42%}
+.top>.row:not(#vbar){flex-wrap:nowrap;justify-content:center;gap:6px;margin:4px 8px}
+.top>.row:not(#vbar)>*{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:36px;font-size:13.5px;padding:6px 7px;white-space:nowrap}
+header{margin:2px 12px;padding:3px 14px}.brand img{width:26px;height:26px}
+#work{flex-basis:36dvh}
+#fold{position:sticky;top:0;z-index:5;flex:none;width:100%;height:30px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:0;padding:0;background:#100c06;color:#c9b481;font-size:12px;touch-action:none}
+#fold svg{width:18px;height:18px}#strip{top:30px;padding-top:2px}
+body.mini #work{flex:0 0 auto;padding-bottom:6px}body.mini #work>:not(#fold):not(#strip){display:none!important}
 #edit:has(>#drop:not([hidden])){background:radial-gradient(ellipse 95% 46% at 56% 55%,#ffe29a 0%,#d9a632 12%,#94660f 30%,#432b05 55%,#1a1103 76%,#080603 100%)}
 #edit:has(>#drop:not([hidden]))>.top{flex:none;background:transparent!important}
 #edit>#drop:not([hidden]){margin:0;border-radius:0;background:none;box-shadow:none;border:0;text-shadow:0 1px 12px #000a;padding:0 24px 17dvh;font-size:26px}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
@@ -62,5 +66,15 @@ for(const t of['pointerup','pointercancel'])$('v').addEventListener(t,end);
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+$('work').insertAdjacentHTML('afterbegin','<button id="fold"></button>');
+const fold=$('fold');let y0=null;
+function setMini(on){const v=$('v'),w=v.offsetWidth;document.body.classList.toggle('mini',on);$('work').scrollTop=0;
+ fold.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${on?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg><span>${on?'Mở công cụ':'Thu gọn để xem ảnh to'}</span>`;
+ if(w){const k=v.offsetWidth/w;TX*=k;TY*=k;view()}}
+fold.onpointerdown=e=>{y0=e.clientY;fold.setPointerCapture(e.pointerId)};
+fold.onpointerup=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;setMini(Math.abs(d)<12?!document.body.classList.contains('mini'):d>0)};
+$('strip').addEventListener('click',e=>{if(e.target.closest('button'))setMini(false)});
+for(const id of['n_edit','n_fix','n_save'])$(id).addEventListener('click',()=>setMini(false));
+setMini(false);
 tab='ref';paint();
 })();
