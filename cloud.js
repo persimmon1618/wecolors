@@ -26,7 +26,7 @@ $('tolib').onclick=()=>{toLib=true;$('save').onclick()};$('save').addEventListen
 const _store=store,push=o=>sb.from('recipes').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).then(r=>{pushOk=!r.error;if(r.error)say('Chưa đồng bộ được công thức: '+r.error.message)});
 /* đã đăng nhập: lưu được lên tài khoản cũng tính là thành công */
 store=async o=>{const r=await _store(o);if(user){await push(o);if(pushOk)return true}return r};
-$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 2</p>');
+$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 4</p>');
 async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
  if(!u){if(was&&pushOk)_store({});return list()}

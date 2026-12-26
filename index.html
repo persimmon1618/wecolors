@@ -525,7 +525,7 @@ async function store(o){const data=mem={...o};
 const ready=(async()=>{let old=null,db=null;try{old=JSON.parse(localStorage.getItem('muonmau'))}catch(e){}
  try{db=await rdb('readonly',s=>s.get('all'))}catch(e){dbOk=false;storeErr=e&&e.name||''}
  hasOld=!!old;mem=old||db||{};if(old&&dbOk)await store(old);list()})();
-function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load())){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
+function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load()).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
 function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut}}
 function unpack(r){def();for(const k in P)if(!SKIP.includes(k)&&Number.isFinite(r.P[k]))P[k]=r.P[k];
  refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;queue()}
@@ -604,9 +604,9 @@ $('rt').onclick=()=>{rvOn=!rvOn;refView()};$('rv').onclick=()=>$('rv').classList
 function compact(on){const v=$('v'),b=document.body.classList;if(on===b.contains('zoom'))return;const w=v.offsetWidth||1;b.toggle('zoom',on);$('handle').textContent=on?'⌃ Mở công cụ':'⌄ Thu gọn công cụ';const k=v.offsetWidth/w;TX*=k;TY*=k;view()}
 $('handle').onclick=()=>compact(!document.body.classList.contains('zoom'));
 let zs=1;$('v').addEventListener('pointerdown',e=>{if(pts.size===1)zs=Z;tp=pts.size===1&&tab==='beauty'?[e.clientX,e.clientY]:null});
-$('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){compact(Z>1.05);zs=Z}
+$('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
  if(tp&&!pts.size&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])<8){const r=$('v').getBoundingClientRect();spots=[...spots,{t:btool,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r:(.004+P.bsize*.0004)/Z}];queue()}tp=null});
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=2"></script></body></html>
+<script src="cloud.js?v=4"></script><script src="tools.js?v=4"></script><script src="ui.js?v=4"></script></body></html>
