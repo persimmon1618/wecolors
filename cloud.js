@@ -25,10 +25,11 @@ $('tolib').onclick=()=>{toLib=true;$('save').onclick()};$('save').addEventListen
 /* công thức đồng bộ */
 const _store=store,push=o=>sb.from('recipes').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).then(r=>{pushOk=!r.error;if(r.error)say('Chưa đồng bộ được công thức: '+r.error.message)});
 store=o=>{const r=_store(o);if(user)push(o);return r};
-async function session(s){const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
+/* _store và store trả về Promise */
+async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
  if(!u){if(was&&pushOk)_store({});return list()}
- try{const r=ok(await sb.from('recipes').select('data').maybeSingle()),o=localStorage.getItem('mm_owner');store({...(o&&o!==u.id?{}:load()),...(r&&r.data)});localStorage.setItem('mm_owner',u.id);list();say('Đã đăng nhập.')}catch(e){say('Lỗi đồng bộ: '+e.message)}}
+ try{const r=ok(await sb.from('recipes').select('data').maybeSingle()),o=(()=>{try{return localStorage.getItem('mm_owner')}catch(e){return null}})();await store({...(o&&o!==u.id?{}:load()),...(r&&r.data)});try{localStorage.setItem('mm_owner',u.id)}catch(e){}list();say('Đã đăng nhập.')}catch(e){say('Lỗi đồng bộ: '+e.message)}}
 const views={edit:'edit',lib:'libview',acc:'accview'};
 function go(v){for(const k in views){$(views[k]).hidden=k!==v;$('n_'+k).setAttribute('aria-pressed',k===v)}say('');if(v==='lib')showLib();scrollTo(0,0)}
 for(const k in views)$('n_'+k).onclick=()=>go(k);

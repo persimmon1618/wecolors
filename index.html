@@ -512,17 +512,28 @@ $('cu').onpointerdown=e=>{$('cu').setPointerCapture(e.pointerId);const r=$('cu')
 $('cu').onpointermove=e=>{if(ci!==null)drag(e)};$('cu').onpointerup=$('cu').onpointercancel=()=>ci=null;
 $('cur0').onclick=()=>{for(let i=0;i<5;i++)P['c'+i]=0;L=null;drawCurve();queue()};
 const SKIP=['bsize','size','pow','tilt','ox','oy'];let mem={};
-const load=()=>{try{return JSON.parse(localStorage.getItem('muonmau'))||mem}catch(e){return mem}};
-function store(o){mem=o;try{localStorage.setItem('muonmau',JSON.stringify(o));return true}catch(e){return false}}
+/* Công thức lưu trong IndexedDB (rộng hơn localStorage rất nhiều). mem là bản đang dùng. */
+const rdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('wecolors_recipes',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
+ o.onsuccess=()=>{const db=o.result;try{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>{db.close();res(q.result)};t.onabort=()=>{db.close();rej(t.error)}}catch(e){db.close();rej(e)}}});
+let dbOk=true,hasOld=false,storeErr='';
+const load=()=>({...mem});
+const dropOld=()=>{try{localStorage.removeItem('muonmau')}catch(e){}};
+async function store(o){const data=mem={...o};
+ if(dbOk)try{await rdb('readwrite',s=>s.put(data,'all'));dropOld();return true}catch(e){storeErr=e&&e.name||''}
+ else if(!hasOld)return false;
+ try{localStorage.setItem('muonmau',JSON.stringify(data));return true}catch(e){storeErr=e.name;return false}}
+const ready=(async()=>{let old=null,db=null;try{old=JSON.parse(localStorage.getItem('muonmau'))}catch(e){}
+ try{db=await rdb('readonly',s=>s.get('all'))}catch(e){dbOk=false;storeErr=e&&e.name||''}
+ hasOld=!!old;mem=old||db||{};if(old&&dbOk)await store(old);list()})();
 function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load())){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
 function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut}}
 function unpack(r){def();for(const k in P)if(!SKIP.includes(k)&&Number.isFinite(r.P[k]))P[k]=r.P[k];
  refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;queue()}
-$('rs').onclick=()=>{const n=$('rn').value.trim();if(!n)return say('Nhập tên công thức trước.');const o=load();o[n]=pack();const ok=store(o);list(n);say(ok?'Đã lưu công thức "'+n+'".':'Trình duyệt không cho lưu lâu dài. Hãy bấm Xuất file để giữ công thức.')};
+$('rs').onclick=async()=>{const n=$('rn').value.trim();if(!n)return say('Nhập tên công thức trước.');const r=pack();await ready;const o=load();o[n]=r;const ok=await store(o);list(n);navigator.storage?.persist?.().catch(()=>{});say(ok?'Đã lưu công thức "'+n+'".':'Chưa lưu được vào máy ('+(storeErr||'bộ nhớ bị chặn')+'). Hãy bấm Xuất để giữ công thức.')};
 $('ra').onclick=()=>{const r=load()[$('rl').value];if(r){unpack(r);say('Đã áp công thức.')}};
-let sure=0;$('rd').onclick=()=>{const n=$('rl').value;if(!n)return;if(Date.now()-sure>3000){sure=Date.now();return say('Bấm Xoá lần nữa để xoá "'+n+'".')}const o=load();delete o[n];store(o);list();say('Đã xoá.')};
+let sure=0;$('rd').onclick=async()=>{const n=$('rl').value;if(!n)return;if(Date.now()-sure>3000){sure=Date.now();return say('Bấm Xoá lần nữa để xoá "'+n+'".')}await ready;const o=load();delete o[n];await store(o);list();say('Đã xoá.')};
 $('rx').onclick=()=>{const n=$('rl').value,r=load()[n];if(!r)return say('Chưa có công thức để xuất.');save('cong-thuc.json',new Blob([JSON.stringify({name:n,...r})],{type:'application/json'}))};
-$('ri').onchange=async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.P||!r.name)throw 0;const o=load();o[r.name]={P:r.P,lut:r.lut};store(o);list(r.name);unpack(r);say('Đã nhập và áp công thức.')}catch(x){say('File công thức không hợp lệ.')}e.target.value=''};
+$('ri').onchange=async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.P||!r.name)throw 0;await ready;const o=load();o[r.name]={P:r.P,lut:r.lut};await store(o);list(r.name);unpack(r);say('Đã nhập và áp công thức.')}catch(x){say('File công thức không hợp lệ.')}e.target.value=''};
 const CT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
 const rec=a=>{const u=new Uint8Array(a.reduce((t,f)=>t+f[1],0));let o=0;for(const[v,n]of a){for(let i=0;i<n;i++)u[o+i]=v>>>(8*i);o+=n}return u};
