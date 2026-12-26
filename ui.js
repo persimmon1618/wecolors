@@ -26,7 +26,10 @@ header{background:#120d06;color:#f6ead0;border:1px solid #f2c14e44}.brand{displa
 .btn,button,select,input:not([type=range]):not([type=checkbox]){border-color:#f2c14e55}
 nav{background:#100c06;color:#c9b481;border-top:1px solid #f2c14e33}.sheet{background:#100c06}#strip{color:#c9b481}
 nav button[aria-pressed=true],#strip button[aria-pressed=true],#work button[aria-pressed=true]:not(.x),#zst [data-k].on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
-.go{background:linear-gradient(135deg,#ffe29a,#e0a526)!important}#grid figure{background:#18110a}input[type=checkbox]{accent-color:#f2c14e}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
+.go{background:linear-gradient(135deg,#ffe29a,#e0a526)!important}#grid figure{background:#18110a}input[type=checkbox]{accent-color:#f2c14e}
+#edit:has(>#drop:not([hidden])){background:radial-gradient(ellipse 95% 46% at 56% 55%,#ffe29a 0%,#d9a632 12%,#94660f 30%,#432b05 55%,#1a1103 76%,#080603 100%)}
+#edit:has(>#drop:not([hidden]))>.top{flex:none;background:transparent!important}
+#edit>#drop:not([hidden]){margin:0;border-radius:0;background:none;box-shadow:none;border:0;text-shadow:0 1px 12px #000a}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
 const nav=document.querySelector('nav'),btn=(k,t)=>`${ico(k)}<span>${t}</span>`;
 $('work').insertAdjacentHTML('afterbegin','<div id="strip"></div>');
 const box=document.createElement('div');box.id='savebox';box.append($('save').parentElement);$('work').append(box);
