@@ -27,7 +27,7 @@ const _store=store,push=o=>sb.from('recipes').upsert({user_id:user.id,data:o,upd
 /* đã đăng nhập: lưu được lên tài khoản cũng tính là thành công */
 let syncQ=Promise.resolve();
 store=async o=>{const r=await _store(o);if(user){pushOk=false;syncQ=syncQ.then(()=>push(o)).then(()=>say(pushOk?'Đã đồng bộ công thức.':'Đã lưu trên máy, CHƯA đồng bộ lên tài khoản.')).catch(()=>say('Đã lưu trên máy, CHƯA đồng bộ lên tài khoản.'));if(!r){await syncQ;return pushOk}}return r};
-$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 9</p>');
+$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 10</p>');
 async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
  if(!u){if(was&&pushOk)_store({});return list()}

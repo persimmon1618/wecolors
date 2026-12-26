@@ -59,8 +59,8 @@ const pick=v=>{m=v;go('edit');if($('work').hidden){if(v!=='copy')say('Hãy chọ
 $('n_edit').onclick=()=>pick('copy');$('n_fix').onclick=()=>pick('fix');$('n_save').onclick=()=>pick('save');
 document.querySelectorAll('#zst [data-k]').forEach(b=>b.innerHTML=btn(b.dataset.k,b.textContent));
 /* giữ ảnh để xem ảnh gốc */
-let timer,held=false,at;const end=()=>{clearTimeout(timer);if(held){held=false;if(src)queue()}};
-$('v').addEventListener('pointerdown',e=>{clearTimeout(timer);if(pts.size!==1||tab==='shape')return end();at=[e.clientX,e.clientY];timer=setTimeout(()=>{held=true;tp=null;vid?vdraw(true):src&&$('v').getContext('2d').putImageData(src,0,0)},450)});
+let timer,held=false,at;const end=()=>{clearTimeout(timer);if(held){held=false;peek(false);if(src)queue()}};
+$('v').addEventListener('pointerdown',e=>{clearTimeout(timer);if(pts.size!==1||tab==='shape')return end();at=[e.clientX,e.clientY];timer=setTimeout(()=>{held=true;tp=null;if(peek(true))return;vid?vdraw(true):src&&$('v').getContext('2d').putImageData(src,0,0)},450)});
 $('v').addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)clearTimeout(timer)});
 for(const t of['pointerup','pointercancel'])$('v').addEventListener(t,end);
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
