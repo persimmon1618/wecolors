@@ -27,7 +27,9 @@ const commit=()=>{if(!pv)return;if(tab==='bg'&&sm){x.putImageData(pv,0,0);x.glob
  add(snapPx(pv));pv=null;dirty=false;if(tab==='text'){q('ztv').value='';pos=null}if(tab==='dbl'){second=null;off=[0,0]}am=dm=sm=null;vu=[];vr=[]};
 const later=()=>{if(!pr)pr=requestAnimationFrame(()=>{pr=0;if(tab!=='frame')preview();else if(fr)compose(true)})};
 const work=fn=>{q('zw').style.display='flex';requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){alert('Lỗi: '+e.message)}q('zw').style.display='none'}))};
-function setTab(k){if(fr){compose();fr=false}if(dirty)commit();else restore();am=dm=sm=null;vu=[];vr=[];tab=k;st.querySelectorAll('.o').forEach(e=>e.style.display=e.dataset.t===k?'flex':'none');st.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===k?'on':'');last=cfg();preview()}
+/* tách nền: phần đã xoá vẫn hiện mờ dưới lớp xanh lá để biết chỗ mà khôi phục (chỉ để xem, không lưu vào ảnh) */
+const tint=()=>{c.style.background=tab==='bg'&&origC?`linear-gradient(#4dff8866,#4dff8866),url(${origC.toDataURL('image/jpeg',.7)}) center/100% 100%`:''};
+function setTab(k){if(fr){compose();fr=false}if(dirty)commit();else restore();am=dm=sm=null;vu=[];vr=[];tab=k;st.querySelectorAll('.o').forEach(e=>e.style.display=e.dataset.t===k?'flex':'none');st.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===k?'on':'');last=cfg();preview();tint()}
 function load(src,w,h){const k=Math.min(1,3000/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(src,0,0,c.width,c.height);origC=mk(c.width,c.height);origC.getContext('2d').drawImage(c,0,0);hist=[];redo=[];pv=null;pos=null;dirty=false;off=[0,0];am=dm=sm=null;vu=[];vr=[];photos=[];fr=false;pages=1;q('zfl').value='';z=1;tx=ty=0;view()}
 const cover=(im,m=1,d=[0,0],g=x)=>{const k=Math.max(c.width/im.width,c.height/im.height)*m,w=im.width*k,h=im.height*k;g.drawImage(im,(c.width-w)/2+d[0],(c.height-h)/2+d[1],w,h)};
 function backdrop(){const W=c.width,H=c.height,f=+q('zne').value,m=q('znm').value;
@@ -104,7 +106,7 @@ const rest=o=>()=>{const r=rest(cfg());inputs().forEach((e,i)=>e.type==='checkbo
 const note=()=>{vu.push(rest(last));vr=[];last=cfg()};
 const layer=m=>{const t=mk(m.width,m.height);t.getContext('2d').drawImage(m,0,0);return()=>{const r=layer(m),g=m.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(t,0,0);g.globalCompositeOperation='source-over';preview();return r}};
 const half=()=>mk(c.width/2|0||1,c.height/2|0||1);
-function stamp(m,px,py,r,hard,off_){const g=m.getContext('2d'),f=g.createRadialGradient(px/2,py/2,r*hard/2,px/2,py/2,r/2);const a=hard>=.8?'f':hard?'6':'3';f.addColorStop(0,'#0e8'+a);f.addColorStop(1,'#0e80');g.globalCompositeOperation=off_?'destination-out':'source-over';g.fillStyle=f;g.beginPath();g.arc(px/2,py/2,r/2,0,7);g.fill()}
+function stamp(m,px,py,r,hard,off_){const g=m.getContext('2d'),f=g.createRadialGradient(px/2,py/2,r*hard/2,px/2,py/2,r/2);const a=hard>=.8?'f':hard?'6':'3';f.addColorStop(0,'#3f7'+a);f.addColorStop(1,'#3f70');g.globalCompositeOperation=off_?'destination-out':'source-over';g.fillStyle=f;g.beginPath();g.arc(px/2,py/2,r/2,0,7);g.fill()}
 const masking=()=>tab==='aura'||(tab==='dbl'&&q('zdt').value!=='move')||(tab==='bg'&&['lasso','sel','unsel'].includes(q('zbm').value));
 function brush(px,py,k){if(tab==='aura')return mark(px,py,k);if(tab==='dbl')return stamp(dm,px,py,q('zds').value*k,+q('zdh').value,q('zdt').value==='back');
  const m=q('zbm').value;if(m==='lasso')return path.push([px/2,py/2]);stamp(sm,px,py,q('zbt').value*k/2,.8,m==='unsel')}
@@ -168,7 +170,7 @@ function move(e){const[px,py,k]=xy(e);
   else if(masking()){if(px===drag[0]&&py===drag[1])return;const n=Math.ceil(Math.hypot(px-drag[0],py-drag[1])/(5*k))||1;for(let i=1;i<=n;i++)brush(drag[0]+(px-drag[0])*i/n,drag[1]+(py-drag[1])*i/n,k)}
   else if(tab==='text')pos=[px,py];else if(tab==='sun')sp=[px/c.width,py/c.height];else off=[off[0]+px-drag[0],off[1]+py-drag[1]];drag=[px,py];return later()}
  if(down&&tab!=='face'){const n=Math.ceil(Math.hypot(px-down[0],py-down[1])/(4*k))||1;for(let i=1;i<=n;i++)dab(down[0]+(px-down[0])*i/n|0,down[1]+(py-down[1])*i/n|0,k);down=[px,py]}}
-function end(e){if(drag){if(tab==='bg'&&path&&path.length>2){const g=sm.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#0e8';g.beginPath();path.forEach(p=>g.lineTo(...p));g.fill()}path=null;if(masking())later();else note()}drag=null;pushed=false;if(!down)return;const[px,py,k]=xy(e),[ax,ay]=down;down=null;
+function end(e){if(drag){if(tab==='bg'&&path&&path.length>2){const g=sm.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#3f7';g.beginPath();path.forEach(p=>g.lineTo(...p));g.fill()}path=null;if(masking())later();else note()}drag=null;pushed=false;if(!down)return;const[px,py,k]=xy(e),[ax,ay]=down;down=null;
  if(tab==='face')warp(px,py,q('zfs').value*k,(X,y,r)=>{const f=(1-r*r)**2;return[X-(px-ax)*f,y-(py-ay)*f]});
  if(tab==='heal')work(()=>{x.putImageData(pre,0,0);heal()})}
 /* một ngón: sửa; hai ngón: phóng và dời ảnh */
