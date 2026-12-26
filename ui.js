@@ -75,13 +75,6 @@ fold.onpointerdown=e=>{y0=e.clientY;fold.setPointerCapture(e.pointerId)};
 fold.onpointerup=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;setMini(Math.abs(d)<12?!document.body.classList.contains('mini'):d>0)};
 $('strip').addEventListener('click',e=>{if(e.target.closest('button'))setMini(false)});
 for(const id of['n_edit','n_fix','n_save'])$(id).addEventListener('click',()=>setMini(false));
-/* nút Lưu công thức: hiện vòng xoay trong lúc lưu */
-document.head.insertAdjacentHTML('beforeend',`<style>#rs.busy{position:relative;color:transparent!important;opacity:1}#rs.busy::after{content:'';position:absolute;inset:0;margin:auto;width:18px;height:18px;box-sizing:border-box;border:3px solid #1a120240;border-top-color:#1a1202;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>`);
-const rs=$('rs'),saveRecipe=rs.onclick;
-rs.onclick=async()=>{if(rs.disabled)return;if(!$('rn').value.trim())return saveRecipe();
- rs.classList.add('busy');rs.disabled=true;rs.setAttribute('aria-label','Đang lưu công thức');
- await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
- try{await saveRecipe()}catch(e){say('Lỗi lưu: '+e.message)}finally{rs.classList.remove('busy');rs.disabled=false;rs.removeAttribute('aria-label')}};
 setMini(false);
 tab='ref';paint();
 })();
