@@ -37,9 +37,11 @@ header{margin:2px 12px;padding:3px 14px}.brand img{width:26px;height:26px}
 #fold{position:sticky;top:0;z-index:5;flex:none;width:100%;height:30px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:0;padding:0;background:#100c06;color:#c9b481;font-size:12px;touch-action:none}
 #fold svg{width:18px;height:18px}#strip{top:30px;padding-top:2px}
 body.mini #work{flex:0 0 auto;padding-bottom:6px}body.mini #work>:not(#fold):not(#strip){display:none!important}
-#edit:has(>#drop:not([hidden])){background:radial-gradient(ellipse 95% 46% at 56% 55%,#ffe29a 0%,#d9a632 12%,#94660f 30%,#432b05 55%,#1a1103 76%,#080603 100%)}
+#edit:has(>#drop:not([hidden])){background:#000 url(bg.jpg) center bottom/cover no-repeat}
 #edit:has(>#drop:not([hidden]))>.top{flex:none;background:transparent!important}
-#edit>#drop:not([hidden]){margin:0;border-radius:0;background:none;box-shadow:none;border:0;text-shadow:0 1px 12px #000a;padding:0 24px 17dvh;font-size:26px}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
+#edit>#drop:not([hidden]){margin:0;border-radius:0;background:none;box-shadow:none;border:0;text-shadow:0 1px 14px #000c;padding:0 30px 22px;align-items:center;text-align:center}
+#drop>span{max-width:15em;font:italic 500 27px/1.35 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#fbedc6;text-wrap:balance}
+#drop>small{margin-top:10px;font-size:12px;font-weight:300;letter-spacing:.04em;color:#c9b481}.top{background:#080603!important}.top .row>*{background:#171006!important;color:#f6ead0;border-color:#f2c14e55!important}.top .row>[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}</style>`);
 const nav=document.querySelector('nav'),btn=(k,t)=>`${ico(k)}<span>${t}</span>`;
 $('work').insertAdjacentHTML('afterbegin','<div id="strip"></div>');
 const box=document.createElement('div');box.id='savebox';box.append($('save').parentElement);$('work').append(box);
