@@ -178,11 +178,11 @@ hsl:['HSL',[['h','Đổi sắc'],['s','Bão hoà'],['l','Độ sáng']]],
 curve:['Đường cong',[]],
 fx:['Hiệu ứng',[['det','Giữ chi tiết',50,0],['dz','Khử mù',0,0],['cla','Độ rõ'],['shp','Nét / mềm'],['vig','Tối góc'],['glow','Toả sáng',0,0],['blur','Làm mờ',0,0],['mo','Mờ chuyển động',0,0],['ang','Hướng mờ',0,0],['gr','Nhiễu hạt',0,0],['grs','Cỡ hạt',0,0],['nr','Khử nhiễu',0,0]]],
 geo:['Cắt/Xoay',[['tilt','Xoay thẳng'],['ox','Dịch khung ngang'],['oy','Dịch khung dọc']]],
-shape:['Chỉnh dáng',[['size','Cỡ cọ',25,3],['pow','Lực',50,5]]],beauty:['Da & mụn',[['skin','Mịn da',0,0],['skw','Sáng da',0,0],['skr','Hồng hào',0,0],['bsize','Cỡ cọ chấm',25,3]]],book:['Công thức',[]],an:['Phân tích',[]]};
+shape:['Chỉnh dáng',[['size','Cỡ cọ',25,3],['pow','Lực',50,5]]],beauty:['Da & mụn',[['skin','Mịn da',0,0],['skw','Sáng da',0,0],['skr','Hồng hào',0,0],['bpow','Lực cọ',100,10],['bsize','Cỡ cọ chấm',25,3]]],book:['Công thức',[]],an:['Phân tích',[]]};
 const GR=[['Ảnh mẫu',['ref','book','an']],['Màu',['light','color','hsl','curve']],['Hiệu ứng',['fx']],['Làm đẹp',['beauty','shape']],['Cắt xoay',['geo']]];
 let spots=[],btool='heal';
 let P={},tab='light',hc=0,tool='push',img,ref,src,cur,prev,refLut,L=null,F,GW,GH,undo=[],raf;
-const def=()=>{P={str:100,size:25,pow:50,det:50,bsize:25};for(const t of Object.values(TABS))for(const s of t[1])if(!(s[0]in P))P[s[0]]=0;[0,1,2,3,4].forEach(i=>P['c'+i]=0);COL.forEach((c,i)=>['h','s','l'].forEach(k=>P[k+i]=0))};def();
+const def=()=>{P={str:100,size:25,pow:50,det:50,bsize:25,bpow:100};for(const t of Object.values(TABS))for(const s of t[1])if(!(s[0]in P))P[s[0]]=0;[0,1,2,3,4].forEach(i=>P['c'+i]=0);COL.forEach((c,i)=>['h','s','l'].forEach(k=>P[k+i]=0))};def();
 const key=k=>tab==='hsl'?k+hc:k;
 const VFX=['vig','shp','gr'];
 function sliders(){$('sl').innerHTML='';for(const[k,n,d=0,min=-100]of TABS[tab][1].filter(x=>!vid||tab!=='fx'||VFX.includes(x[0]))){const id=key(k),l=document.createElement('label');l.style.display='block';
@@ -406,8 +406,8 @@ function match(){if(!ref)return;say('Đang phân tích ảnh mẫu…');setTimeo
   copied.forEach(k=>P[k]=e[k]);if(copied.includes('mo'))P.ang=e.ang;
   const N_={glow:'toả sáng',blur:'mờ',mo:'mờ chuyển động'};msg+='Ước lượng: '+copied.map(k=>N_[k]+' '+(e[k]||'không thấy')).join(', ')+'.'}
  if(wantN){msg+=noiseText(noiseInfo);copied.push('nr','gr','grs')}
- show(tab);queue();say(msg)}catch(e){say('Lỗi khi phân tích ảnh mẫu: '+e.message)}},30)}
-const FXK=['skin','skw','skr','bsize','det','dz','cla','shp','vig','glow','blur','mo','ang','gr','grs','nr'];
+ show(tab);queue();say(msg);if($('mode').value==='life')window.skinMatch?.()}catch(e){say('Lỗi khi phân tích ảnh mẫu: '+e.message)}},30)}
+const FXK=['bpow','skin','skw','skr','bsize','det','dz','cla','shp','vig','glow','blur','mo','ang','gr','grs','nr'];
 let base,G={rot:0,flip:false,ratio:0},copied=[];
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function areaResize({width:W,height:H,data:d},w,h){const run=(src,n,m,len,step,line,dstStep,dstLine,out)=>{const r=n/m;for(let l=0;l<len;l++)for(let i=0;i<m;i++){const a=i*r,b=a+r;let R=0,G=0,B=0;
@@ -511,7 +511,7 @@ let ci=null;const drag=e=>{const r=$('cu').getBoundingClientRect(),y=1-(e.client
 $('cu').onpointerdown=e=>{$('cu').setPointerCapture(e.pointerId);const r=$('cu').getBoundingClientRect();ci=Math.round(clamp((e.clientX-r.left)/r.width)*4);drag(e)};
 $('cu').onpointermove=e=>{if(ci!==null)drag(e)};$('cu').onpointerup=$('cu').onpointercancel=()=>ci=null;
 $('cur0').onclick=()=>{for(let i=0;i<5;i++)P['c'+i]=0;L=null;drawCurve();queue()};
-const SKIP=['bsize','size','pow','tilt','ox','oy'];let mem={};
+const SKIP=['bpow','bsize','size','pow','tilt','ox','oy'];let mem={};
 /* Công thức lưu trong IndexedDB (rộng hơn localStorage rất nhiều). mem là bản đang dùng. */
 const rdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('wecolors_recipes',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);
  o.onsuccess=()=>{const db=o.result;try{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>{db.close();res(q.result)};t.onabort=()=>{db.close();rej(t.error)}}catch(e){db.close();rej(e)}}});
@@ -525,15 +525,15 @@ async function store(o){const data=mem={...o};
 const ready=(async()=>{let old=null,db=null;try{old=JSON.parse(localStorage.getItem('muonmau'))}catch(e){}
  try{db=await rdb('readonly',s=>s.get('all'))}catch(e){dbOk=false;storeErr=e&&e.name||''}
  hasOld=!!old;mem=old||db||{};if(old&&dbOk)await store(old);list()})();
-function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load()).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
-function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut}}
+function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load()).filter(n=>!n.startsWith('★ ')).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
+function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut,near:+$('near').value}}
 function unpack(r){def();for(const k in P)if(!SKIP.includes(k)&&Number.isFinite(r.P[k]))P[k]=r.P[k];
- refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;queue()}
+ refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;if(r.near!=null)$('near').value=r.near;show(tab);queue()}
 $('rs').onclick=async()=>{const n=$('rn').value.trim();if(!n)return say('Nhập tên công thức trước.');const r=pack();await ready;const o=load();o[n]=r;const ok=await store(o);list(n);navigator.storage?.persist?.().catch(()=>{});say(ok?'Đã lưu công thức "'+n+'".':'Chưa lưu được vào máy ('+(storeErr||'bộ nhớ bị chặn')+'). Hãy bấm Xuất để giữ công thức.')};
 $('ra').onclick=()=>{const r=load()[$('rl').value];if(r){unpack(r);say('Đã áp công thức.')}};
 let sure=0;$('rd').onclick=async()=>{const n=$('rl').value;if(!n)return;if(Date.now()-sure>3000){sure=Date.now();return say('Bấm Xoá lần nữa để xoá "'+n+'".')}await ready;const o=load();delete o[n];await store(o);list();say('Đã xoá.')};
 $('rx').onclick=()=>{const n=$('rl').value,r=load()[n];if(!r)return say('Chưa có công thức để xuất.');save('cong-thuc.json',new Blob([JSON.stringify({name:n,...r})],{type:'application/json'}))};
-$('ri').onchange=async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.P||!r.name)throw 0;await ready;const o=load();o[r.name]={P:r.P,lut:r.lut};await store(o);list(r.name);unpack(r);say('Đã nhập và áp công thức.')}catch(x){say('File công thức không hợp lệ.')}e.target.value=''};
+$('ri').onchange=async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.P||!r.name)throw 0;await ready;const o=load();o[r.name]={P:r.P,lut:r.lut,near:r.near};await store(o);list(r.name);unpack(r);say('Đã nhập và áp công thức.')}catch(x){say('File công thức không hợp lệ.')}e.target.value=''};
 const CT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
 const rec=a=>{const u=new Uint8Array(a.reduce((t,f)=>t+f[1],0));let o=0;for(const[v,n]of a){for(let i=0;i<n;i++)u[o+i]=v>>>(8*i);o+=n}return u};
@@ -589,7 +589,7 @@ function beauty(d,W,H,p,sp){if(p.skin||p.skw||p.skr){const k=Math.min(1,600/Math
    const gx=x*(w-1)/W,q=gx|0,u=gx-q,o=j*w+q,bl=a=>(a[o]*(1-u)+a[o+1]*u)*(1-v)+(a[o+w]*(1-u)+a[o+w+1]*u)*v,l=lm(d,i),dl=(bl(Am)*l+bl(B)-l)*p.skin/100*sk,up=p.skw/100*.22*sk,ro=p.skr/100*14*sk;
    d[i]=r+dl+(255-r)*up+ro;d[i+1]=g+dl+(255-g)*up-ro*.25;d[i+2]=b+dl+(255-b)*up}}}
  for(const s of sp){const M=Math.max(W,H),cx=s.x*W,cy=s.y*H,R=Math.max(2,s.r*M),ring=[];for(let a=0;a<16;a++){const x=Math.max(0,Math.min(W-1,Math.round(cx+Math.cos(a*Math.PI/8)*R*1.25))),y=Math.max(0,Math.min(H-1,Math.round(cy+Math.sin(a*Math.PI/8)*R*1.25))),i=(y*W+x)*4;ring.push([x,y,d[i],d[i+1],d[i+2]])}
-  for(let y=Math.max(0,cy-R|0);y<Math.min(H,cy+R+1);y++)for(let x=Math.max(0,cx-R|0);x<Math.min(W,cx+R+1);x++){const t=Math.hypot(x-cx,y-cy)/R;if(t>=1)continue;const f=Math.min(1,(1-t)*3),i=(y*W+x)*4;
+  for(let y=Math.max(0,cy-R|0);y<Math.min(H,cy+R+1);y++)for(let x=Math.max(0,cx-R|0);x<Math.min(W,cx+R+1);x++){const t=Math.hypot(x-cx,y-cy)/R;if(t>=1)continue;const f=Math.min(1,(1-t)*3)*(s.p??1),i=(y*W+x)*4;
    if(s.t==='white'){const l=lm(d,i);for(let c=0;c<3;c++){const v=d[i+c]+(l-d[i+c])*.55*f;d[i+c]=v+(255-v)*.16*f}}
    else{let n=0;const v=[0,0,0];for(const q of ring){const k=1/((q[0]-x)**2+(q[1]-y)**2+1);n+=k;for(let c=0;c<3;c++)v[c]+=q[c+2]*k}for(let c=0;c<3;c++)d[i+c]+=(v[c]/n-d[i+c])*f}}}}
 /* hoàn tác chung cho mọi công cụ */
@@ -605,8 +605,8 @@ function compact(on){const v=$('v'),b=document.body.classList;if(on===b.contains
 $('handle').onclick=()=>compact(!document.body.classList.contains('zoom'));
 let zs=1;$('v').addEventListener('pointerdown',e=>{if(pts.size===1)zs=Z;tp=pts.size===1&&tab==='beauty'?[e.clientX,e.clientY]:null});
 $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
- if(tp&&!pts.size&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])<8){const r=$('v').getBoundingClientRect();spots=[...spots,{t:btool,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r:(.004+P.bsize*.0004)/Z}];queue()}tp=null});
+ if(tp&&!pts.size&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])<8){const r=$('v').getBoundingClientRect();spots=[...spots,{t:btool,p:P.bpow/100,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r:(.004+P.bsize*.0004)/Z}];queue()}tp=null});
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=7"></script><script src="tools.js?v=8"></script><script src="ui.js?v=7"></script><script src="extra.js?v=3"></script><script src="home.js?v=1"></script></body></html>
+<script src="cloud.js?v=8"></script><script src="tools.js?v=9"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=1"></script><script src="home.js?v=3"></script></body></html>

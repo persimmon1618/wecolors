@@ -16,3 +16,7 @@ grant select,insert,update,delete on public.recipe_items to authenticated;
 create function public.touch_recipe_item() returns trigger language plpgsql set search_path='' as $$begin new.updated_at=now();return new;end$$;
 create trigger touch before update on public.recipe_items for each row execute function public.touch_recipe_item();
 -- list_filters, get_filter cần bảng filters, codes (chưa có trong file này)
+-- Bộ lọc Điện ảnh miễn phí (cần bảng filters)
+alter table public.filters add column free boolean not null default false;
+update public.filters set free=true where name in('Cam Ánh đèn','Chân dung tối tương phản','Châu Âu bình minh cổ','Đỏ đen sương tối','Film cũ','Hongkong Xanh lá grain','Whiplash 2014');
+create function public.get_free_filter(p_name text) returns jsonb language sql stable security definer set search_path=public as $$select data from filters where name=p_name and free$$;
