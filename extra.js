@@ -115,6 +115,6 @@ const run=()=>{const want=on.tet&&(on.hoa||on.phao)&&!document.hidden;
  if(!want){cancelAnimationFrame(raf);raf=0;up=[];sp=[];dust=[];queue=[];add=[];g.clearRect(0,0,cvs.width,cvs.height);f.clearRect(0,0,fc.width,fc.height)}};
 const sync=()=>{for(const k in btn){btn[k].setAttribute('aria-pressed',on[k]);btn[k].disabled=k!=='tet'&&!on.tet}document.body.classList.toggle('tetbg',on.tet&&on.nen);run()};
 for(const[k,n]of[['tet','Tết'],['hoa','Mai'],['phao','Pháo'],['nen','Nền']]){const b=btn[k]=el(`<button class="xb">${n}</button>`,bar);on[k]=(store_('wc_'+k)??(calm&&k!=='nen'?'0':'1'))==='1';b.onclick=()=>{on[k]=!on[k];store_('wc_'+k,on[k]?'1':'0');sync()}}
-el('<style>body.tetbg #edit:has(>#drop:not([hidden])){background:#000 linear-gradient(#0000 72%,#000b),url(bg-tet.jpg);background-size:cover;background-position:center}#signed .row{gap:6px}#signed .row>button{padding:8px 10px}#tet{gap:3px}#tet .xb{font-size:11.5px;padding:6px 5px}</style>',document.head);
+el('<style>body.tetbg #edit:has(>#drop:not([hidden])){background-color:#000;background-image:linear-gradient(#0000 72%,#000b),url(bg-tet.jpg);background-size:cover;background-position:center}#signed .row{gap:6px}#signed .row>button{padding:8px 10px}#tet{gap:3px}#tet .xb{font-size:11.5px;padding:6px 5px}</style>',document.head);
 document.addEventListener('visibilitychange',run);sync();
 })();
