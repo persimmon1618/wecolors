@@ -228,6 +228,8 @@ q('zsok').onclick=()=>work(()=>apply());
 const snap0=snap,undo0=$('ub').onclick;let rdo=[];
 $('ub').textContent='←';$('ub').insertAdjacentHTML('afterend','<button id="rd" aria-label="Làm lại" disabled>→</button>');
 snap=()=>{const t=H_[H_.length-1];snap0();if(back.length&&back[back.length-1].out!==base)back=[];if(back.length)$('ub').disabled=false;if(H_[H_.length-1]!==t)rdo=[];$('rd').disabled=!rdo.length};
+/* đổi ảnh nền (cắt tự do) mà vẫn hoàn tác được */
+window.rebase=o=>{snap();back.push({out:o,base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();base=o;G={rot:0,flip:false,ratio:0};P.tilt=P.ox=P.oy=0;rdo=[];$('rd').disabled=true;setup()};
 const cap=()=>({base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_.slice(),B:back.slice()});
 const put=o=>{base=o.base;P={...o.P};G={...o.G};refLut=o.refLut;ref=o.ref;refS=o.refS;noiseInfo=o.noiseInfo;L=null;setup();F=o.F.slice();spots=o.spots.slice();H_=(o.H).slice();hB=base;back=(o.B||back).slice();show($('strip')?.querySelector('[aria-pressed=true]')?.dataset.t||'light');queue()};
 $('ub').onclick=()=>{snap();const now_=cap();if(H_.length>1)undo0();else if(back.length){const b=back.pop();put({...b,H:b.H,B:back});say('Đã hoàn tác bước Áp dụng.')}else return;rdo.push(now_);$('rd').disabled=false};

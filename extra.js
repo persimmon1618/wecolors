@@ -9,10 +9,11 @@ const head=document.querySelector('header'),hb=(t,f)=>el(`<button class="xb">${t
 const F=el(`<div class="xo" hidden><b>Bộ lọc màu</b><div><input id="fc" placeholder="Nhập mã mở khoá" autocapitalize="characters"> <button id="fo" class="go">Mở khoá</button></div><div class="xl" id="fl"></div><button id="fp" hidden>Đăng công thức của tôi thành bộ lọc</button><button id="fx0">Đóng</button></div>`);
 const store_=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
 const dev=()=>store_('wc_dev')||store_('wc_dev',crypto.randomUUID());
+const got={};
 async function open_(code){if(!sb)return say('Cần có mạng để mở bộ lọc.');const id=dev();if(!id)return say('Trình duyệt đang chặn bộ nhớ, chưa mở khoá được.');
  if(code){const a=await sb.rpc('redeem_code',{p_code:code,p_device:id});if(a.error)return say(a.error.message);store_('wc_ok','1');say('Đã mở khoá bộ lọc.')}
- const r=await sb.rpc('get_filters',{p_device:id});if(r.error)return say(r.error.message);$('fc').parentElement.hidden=true;$('fl').innerHTML='';
- for(const f of r.data){const b=el('<button></button>',$('fl'));b.textContent=f.name;b.onclick=()=>{if(!src)return say('Hãy chọn ảnh trước.');unpack(f.data);F.hidden=true}}
+ const r=await sb.rpc('list_filters',{p_device:id});if(r.error)return say(r.error.message);$('fc').parentElement.hidden=true;$('fl').innerHTML='';
+ for(const f of r.data){const b=el('<button></button>',$('fl'));b.textContent=f.name;b.onclick=async()=>{if(!src)return say('Hãy chọn ảnh trước.');if(!got[f.name]){b.disabled=true;say('Đang tải bộ lọc…');const x=await sb.rpc('get_filter',{p_device:id,p_name:f.name});b.disabled=false;if(x.error||!x.data)return say('Không tải được bộ lọc, thử lại.');got[f.name]=x.data;say('')}unpack(got[f.name]);F.hidden=true}}
  if(!r.data.length)$('fl').textContent='Chưa có bộ lọc nào.'}
 const openF=()=>{F.hidden=false;$('fp').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
 hb('Bộ lọc',openF);
@@ -37,7 +38,7 @@ cb.onpointerdown=e=>{cb.setPointerCapture(e.pointerId);D={h:e.target.dataset.h,x
 cb.onpointermove=e=>{if(!D)return;const b=w.getBoundingClientRect(),dx=(e.clientX-D.x)/b.width,dy=(e.clientY-D.y)/b.height,[l,t,r,u]=D.R;R=[...D.R];
  if(D.h===undefined){const x=lim(dx,-l,1-r),y=lim(dy,-t,1-u);R=[l+x,t+y,r+x,u+y]}else{const h=+D.h;h%2?R[2]=lim(r+dx,l+.08,1):R[0]=lim(l+dx,0,r-.08);h>1?R[3]=lim(u+dy,t+.08,1):R[1]=lim(t+dy,0,u-.08)}draw()};
 cb.onpointerup=cb.onpointercancel=()=>D=null;$('cx').onclick=()=>C.hidden=true;
-$('cok').onclick=()=>{const W=img.width,H=img.height,c=cv(Math.round((R[2]-R[0])*W),Math.round((R[3]-R[1])*H));c.getContext('2d').drawImage(img,-R[0]*W,-R[1]*H);base=c;G={rot:0,flip:false,ratio:0};P.tilt=P.ox=P.oy=0;setup();C.hidden=true;show('geo')};
+$('cok').onclick=()=>{const W=img.width,H=img.height,c=cv(Math.round((R[2]-R[0])*W),Math.round((R[3]-R[1])*H));c.getContext('2d').drawImage(img,-R[0]*W,-R[1]*H);rebase(c);C.hidden=true;show('geo')};
 /* chữ */
 window.drawText=(x,c,pos)=>{const v=id=>+$(id).value,t=$('ztv').value.normalize('NFC'),s=c.width*v('zts')/100;x.save();x.font=`${s}px "${$('ztf').value}"`;x.textAlign='center';x.textBaseline='middle';
  const gap=s*v('ztg')/100,wd=i=>x.measureText([...t].slice(0,i).join('')).width+i*gap,ch=[...t],W=wd(ch.length)-gap;

@@ -22,16 +22,32 @@ const _save=save;save=async(n,b)=>{if(toLib&&/\.(jpg|png)$/.test(n)){toLib=false
  if(navigator.maxTouchPoints&&navigator.canShare){const f=new File([b],n,{type:b.type});if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return say('Đã lưu/chia sẻ.')}catch(e){if(e.name==='AbortError')return}}
  return _save(n,b)};
 $('tolib').onclick=()=>{toLib=true;$('save').onclick()};$('save').addEventListener('click',()=>toLib=false);
-/* công thức đồng bộ */
-const _store=store,push=o=>sb.from('recipes').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).then(r=>{pushOk=!r.error;if(r.error)say('Chưa đồng bộ được công thức: '+r.error.message)});
+/* công thức đồng bộ: mỗi công thức một dòng, xoá được ghi nhận (data=null) */
+const _store=store,J=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const owner=()=>{try{return localStorage.getItem('mm_owner')}catch(e){return null}};
+let pend=J('wc_pend')||{},ver=J('wc_ver')||{},syncQ=Promise.resolve();
+const keep=()=>{J('wc_pend',pend);J('wc_ver',ver)},tb=()=>sb.from('recipe_items');
+const many=async(a,fn)=>{for(let i=0;i<a.length;i+=8)await fn(a.slice(i,i+8))};
+async function pushPend(){const uid=user.id;await many(Object.keys(pend),async part=>{const mark=part.map(n=>pend[n]),mem_=load();
+ const r=ok(await tb().upsert(part.map(n=>({user_id:uid,name:n,data:mem_[n]??null}))).select('name,updated_at'));
+ for(const x of r)ver[x.name]=x.updated_at;part.forEach((n,i)=>{if(pend[n]===mark[i])delete pend[n]});keep()})}
+async function sync(){if(!user)return;await pushPend();
+ const rows=ok(await tb().select('name,updated_at,gone')),seen={},need=[],del=[],got=[],have=load();
+ for(const r of rows){seen[r.name]=1;if(pend[r.name])continue;if(r.gone){del.push(r.name);ver[r.name]=r.updated_at}else if(!have[r.name]||ver[r.name]!==r.updated_at)need.push(r.name)}
+ await many(need,async part=>got.push(...ok(await tb().select('name,data,updated_at').in('name',part))));
+ /* gộp vào bản MỚI NHẤT trên máy, để không đè công thức vừa lưu trong lúc đang tải */
+ const m=load();for(const n of del)if(!pend[n])delete m[n];for(const x of got)if(!pend[x.name]&&x.data){m[x.name]=x.data;ver[x.name]=x.updated_at}
+ await _store(m);for(const n in m)if(!seen[n])pend[n]=Date.now();keep();await pushPend();list()}
+const queueSync=done=>syncQ=syncQ.then(sync).then(()=>{pushOk=!Object.keys(pend).length;if(done)say(done)}).catch(e=>{pushOk=false;say('Đã lưu trên máy, CHƯA đồng bộ lên tài khoản.')});
 /* đã đăng nhập: lưu được lên tài khoản cũng tính là thành công */
-let syncQ=Promise.resolve();
-store=async o=>{const r=await _store(o);if(user){pushOk=false;syncQ=syncQ.then(()=>push(o)).then(()=>say(pushOk?'Đã đồng bộ công thức.':'Đã lưu trên máy, CHƯA đồng bộ lên tài khoản.')).catch(()=>say('Đã lưu trên máy, CHƯA đồng bộ lên tài khoản.'));if(!r){await syncQ;return pushOk}}return r};
-$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 10</p>');
+store=async o=>{const before=load();if(owner()){for(const n of new Set([...Object.keys(before),...Object.keys(o)]))if(before[n]!==o[n])pend[n]=Date.now()+Math.random();keep()}
+ const r=await _store(o);if(user){const p=queueSync('Đã đồng bộ công thức.');if(!r){await p;return pushOk}}return r};
+addEventListener('online',()=>user&&queueSync());
+$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 11</p>');
 async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
- if(!u){if(was&&pushOk)_store({});return list()}
- try{const r=ok(await sb.from('recipes').select('data').maybeSingle()),o=(()=>{try{return localStorage.getItem('mm_owner')}catch(e){return null}})();await store({...(o&&o!==u.id?{}:load()),...(r&&r.data)});try{localStorage.setItem('mm_owner',u.id)}catch(e){}list();say('Đã đăng nhập.')}catch(e){say('Lỗi đồng bộ: '+e.message)}}
+ if(!u){if(was&&!Object.keys(pend).length){await _store({});ver={};keep()}return list()}
+ try{const o=owner();if(o&&o!==u.id){await _store({});pend={};ver={};keep()}try{localStorage.setItem('mm_owner',u.id)}catch(e){}await queueSync('Đã đăng nhập.')}catch(e){say('Lỗi đồng bộ: '+e.message)}}
 const views={edit:'edit',lib:'libview',acc:'accview'};
 function go(v){for(const k in views){$(views[k]).hidden=k!==v;$('n_'+k).setAttribute('aria-pressed',k===v)}say('');if(v==='lib')showLib();scrollTo(0,0)}
 for(const k in views)$('n_'+k).onclick=()=>go(k);
