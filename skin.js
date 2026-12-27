@@ -11,12 +11,16 @@ const models=()=>job||(job=(async()=>{const v=await import(MP+'/vision_bundle.mj
  if(!face&&!seg)throw Error('không tải được mô hình');return{face,seg}})().catch(e=>{job=null;throw e}));
 /* 0 nền, 1 da, 2 môi */
 function regions(im,m){const{width:W,height:H}=im,c=cv(W,H);c.getContext('2d').putImageData(im,0,0);
- const faces=m.face?m.face.detect(c).faceLandmarks:[],R=new Uint8Array(W*H);
+ const faces=m.face?m.face.detect(c).faceLandmarks:[],R=new Uint8Array(W*H),P=m.seg?new Uint8Array(W*H):null;
  const paint=(f,shapes)=>{const t=cv(W,H),g=t.getContext('2d',{willReadFrequently:true});g.beginPath();for(const s of shapes){s.forEach((i,n)=>g[n?'lineTo':'moveTo'](f[i].x*W,f[i].y*H));g.closePath()}g.fill('evenodd');return g.getImageData(0,0,W,H).data};
- let got=false;if(m.seg){const r=m.seg.segment(c),k=r.categoryMask,a=k.getAsUint8Array();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[(y*k.height/H|0)*k.width+(x*k.width/W|0)];if(v===2||v===3){R[y*W+x]=1;got=true}}r.close?.()}
+ let got=false;if(m.seg){const r=m.seg.segment(c),k=r.categoryMask,a=k.getAsUint8Array();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[(y*k.height/H|0)*k.width+(x*k.width/W|0)];if(v)P[y*W+x]=1;if(v===2||v===3){R[y*W+x]=1;got=true}}r.close?.()}
  for(const f of faces){const oval=got?null:paint(f,[OVAL]),lips=paint(f,[OUT,IN]),eyes=paint(f,EYE);
   for(let i=0;i<W*H;i++){if(oval&&oval[i*4+3]>200)R[i]=1;if(eyes[i*4+3]>100)R[i]=0;if(lips[i*4+3]>128)R[i]=2}}
- return R}
+ return{R,P}}
+/* cân tỉ lệ người/nền của ảnh mẫu theo ảnh gốc, để nền mẫu khác nhiều không kéo lệch màu */
+window.balance=(Ref,Pr,Ps)=>{if(!Pr||!Ps)return null;const share=a=>a.reduce((s,v)=>s+v,0)/a.length,fs=share(Ps),fr=share(Pr);if(fs<.04||fs>.96||fr<.04||fr>.96||Math.abs(fs-fr)<.08)return null;
+ const g=[[],[]],d=Ref.data;for(let i=0;i<Pr.length;i++)g[Pr[i]].push(i);const want=Math.max(fr*.35,Math.min(1-(1-fr)*.35,fs)),out=[],n=90000;
+ [1-want,want].forEach((w,k)=>{const m=Math.round(n*w),a=g[k];for(let j=0;j<m;j++){const i=a[j*a.length/m|0]*4;out.push(toLab(d[i],d[i+1],d[i+2]))}});return out};
 const q=(a,f)=>a[(a.length-1)*f|0],num=a=>a.sort((x,y)=>x-y),lim=(v,m)=>Math.max(-m,Math.min(m,v));
 function stat(d,R,id){const L=[],A=[],B=[];for(let i=0;i<R.length;i++)if(R[i]===id){const c=toLab(d[i*4],d[i*4+1],d[i*4+2]);L.push(c[0]);A.push(c[1]);B.push(c[2])}
  if(L.length<R.length*(id===2?.0004:.004))return null;num(L);num(A);num(B);return{L:q(L,.5),a:q(A,.5),b:q(B,.5),w:q(L,.85)-q(L,.15)}}
@@ -42,8 +46,9 @@ window.skinCore=(S,Rs,Ref,Rr,lut,K,keep)=>{const k=.35+.65*K,W=weights(S.data,Rs
  const after=render(lut),info=T.map((t,n)=>{if(!t)return'';const a=stat(after,Rs,n+1),e=s=>Math.hypot(keep?0:s.L-t.r.L,s.a-t.r.a,s.b-t.r.b).toFixed(1);return(n?'môi ':'da ')+e(t.o)+' → '+e(a)}).filter(Boolean).join(', ');
  return{lut,info}};
 window.skinMatch=async()=>{const lut=refLut,r=ref,b=base;if(!lut||!r||vid)return;say('Đang nhận diện da, môi… (lần đầu tải khoảng 20 MB)');
- try{const m=await models(),S=px(img,768),Ref=px(r,768),Rs=regions(S,m),Rr=regions(Ref,m);if(refLut!==lut||base!==b)return;
-  const o=skinCore(S,Rs,Ref,Rr,lut,$('near').value/100,$('keep').checked);refLut=o.lut;L=null;queue();
+ try{const m=await models(),S=px(img,768),Ref=px(r,768),A=regions(S,m),B=regions(Ref,m);if(refLut!==lut||base!==b)return;
+  const bal=balance(Ref,B.P,A.P),start=bal?refTable(sample(px(img,900).data),bal,'life',$('keep').checked):lut;
+  const o=skinCore(S,A.R,Ref,B.R,start,$('near').value/100,$('keep').checked);refLut=o.lut;L=null;queue();
   say(o.info?'Đã khớp theo mẫu. Lệch màu (càng nhỏ càng sát): '+o.info+'.':'Đã chuẩn hoá tông. Không thấy da người ở cả hai ảnh.')}
  catch(e){say('Đã khớp màu cơ bản; chưa tải được bộ nhận diện da (cần mạng).')}};
 })();

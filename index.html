@@ -123,6 +123,7 @@ const ramp=(v,a,b,c,d)=>Math.max(0,Math.min(1,(v-a)/(b-a),(d-v)/(d-c))),
  skinW=c=>ramp(Math.atan2(c[2],c[1])*57.2958,8,25,65,82)*ramp(Math.hypot(c[1],c[2]),5,12,45,62)*ramp(c[0],12,30,85,96);
 function lifeTable(src,ref,keep){const K=$('near').value/100,LIFE={tone:.5+.45*K,pro:.3+.45*K,skin:.75*K},q=(v,f)=>v[(v.length-1)*f|0],Ls=p=>p.map(x=>x[0]).sort((a,b)=>a-b),la=Ls(src),lb=Ls(ref),Q=[.01,.1,.25,.5,.75,.9,.99],
   xs=[0,...Q.map(f=>q(la,f)),100],ys=[0,...Q.map(f=>q(la,f)+LIFE.tone*(q(lb,f)-q(la,f))),100],
+  _g=ys.forEach((v,i)=>{if(i&&i<8){const w=xs[i]-xs[i-1];ys[i]=Math.min(100,Math.max(ys[i-1]+.45*w,Math.min(ys[i-1]+1.9*w,v)))}}),
   tone=L=>{let i=1;while(i<8&&xs[i]<L)i++;return ys[i-1]+(ys[i]-ys[i-1])*(L-xs[i-1])/((xs[i]-xs[i-1])||1)},
   cast=p=>[20,50,80].map(c=>{let A=0,B=0,W=1e-9;for(const v of p){const w=Math.exp(-(((v[0]-c)/22)**2)-(Math.hypot(v[1],v[2])/18)**2);A+=v[1]*w;B+=v[2]*w;W+=w}return[A/W,B/W]}),ca=cast(src),cb=cast(ref),
   mc=p=>q(p.map(x=>Math.hypot(x[1],x[2])).sort((a,b)=>a-b),.5)+4,sat=Math.max(.7,Math.min(1.45,Math.sqrt(mc(ref)/mc(src)))),
@@ -313,7 +314,14 @@ function estimate(src,ref,noisy){const out={glow:0,blur:0,mo:0,ang:0},{width:W,h
  return out}
 function process(im){let out=warp(im);if(P.nr){if(out===im)out=copyIm(im);denoise(out.data,out.width,out.height,P.nr)}if(!neutral()){if(out===im)out=copyIm(im);paint(out,L)}
  if((spots.length||FXK.some(k=>k!=='ang'&&P[k]))&&out===im)out=new ImageData(im.data.slice(),im.width,im.height);beauty(out.data,out.width,out.height,P,spots);detail(out);effects(out.data,out.width,out.height,P);return out}
-function queue(){clearTimeout(hT);hT=setTimeout(snap,450);refView();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!src)return;if(!L)L=lutNow();if(vid)return vdraw();cur=process(src);$('v').getContext('2d').putImageData(cur,0,0);if(tab==='an'){clearTimeout(anT);anT=setTimeout(analyze,250)}})}
+let sliding=false,slow=false,half_={};
+addEventListener('pointerdown',e=>{if(e.target.type==='range')sliding=true},true);
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(sliding){sliding=false;if(slow&&src&&!vid)queue()}},true);
+document.head.insertAdjacentHTML('beforeend','<style>input[type=range]{touch-action:none}</style>');
+function queue(){clearTimeout(hT);hT=setTimeout(snap,450);refView();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!src)return;if(!L)L=lutNow();if(vid)return vdraw();const g=$('v').getContext('2d');
+ if(sliding&&slow){if(half_.of!==src){const a=cv(src.width,src.height);a.getContext('2d').putImageData(src,0,0);const b=cv(src.width>>1,src.height>>1),x=b.getContext('2d',{willReadFrequently:true});x.drawImage(a,0,0,b.width,b.height);half_={of:src,im:x.getImageData(0,0,b.width,b.height),c:cv(b.width,b.height)}}
+  half_.c.getContext('2d').putImageData(process(half_.im),0,0);g.drawImage(half_.c,0,0,src.width,src.height);return}
+ const t0=performance.now();cur=process(src);slow=performance.now()-t0>28;g.putImageData(cur,0,0);if(tab==='an'){clearTimeout(anT);anT=setTimeout(analyze,250)}})}
 function full(max){const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
  let c;if(k<1)c=shrink(img,w,h,'#fff');else{c=cv(w,h);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h)}return[c,c.getContext('2d',{willReadFrequently:true})]}
 /* cắt viền đen thuần (ảnh chụp màn hình): chỉ cắt dải đen chiếm trên 2% cạnh */
@@ -609,4 +617,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=8"></script><script src="tools.js?v=9"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=1"></script><script src="home.js?v=3"></script></body></html>
+<script src="cloud.js?v=8"></script><script src="tools.js?v=10"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script></body></html>

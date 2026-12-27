@@ -24,7 +24,9 @@ const get=()=>x.getImageData(0,0,c.width,c.height),add=f=>{hist.push(f);if(hist.
 snapPx=(d=get(),o=own,g=origC,n=pages,l=LOG.slice())=>()=>{const r=snapPx();LOG=l;c.width=d.width;c.height=d.height;x.putImageData(d,0,0);own=o;origC=g;pages=n;fr=false;q('zfl').value='';return r},restore=()=>{if(pv){x.putImageData(pv,0,0);pv=null}};
 /* lực cọ: trộn kết quả nét vẽ với trước đó */
 let LOG=[],mpre=null;
-const mix=(g,el,b,f)=>{if(f>=1||!b)return;const d=g.getImageData(0,0,el.width,el.height),a=d.data;for(let i=0;i<a.length;i++)a[i]=b.data[i]+(a[i]-b.data[i])*f;g.putImageData(d,0,0)};
+let bx=null;const grow=(px,py,r)=>{bx=bx?[Math.min(bx[0],px-r),Math.min(bx[1],py-r),Math.max(bx[2],px+r),Math.max(bx[3],py+r)]:[px-r,py-r,px+r,py+r]};
+const mix=(g,el,b,f,box_)=>{if(f>=1||!b)return;const[x0,y0,x1,y1]=box_||[0,0,el.width,el.height],X=Math.max(0,x0|0),Y=Math.max(0,y0|0),w=Math.min(el.width,Math.ceil(x1))-X,h=Math.min(el.height,Math.ceil(y1))-Y;if(w<1||h<1)return;
+ const d=g.getImageData(X,Y,w,h),a=d.data;for(let y=0,i=0;y<h;y++)for(let j=((y+Y)*el.width+X)*4,e=j+w*4;j<e;j++,i++)a[i]=b.data[j]+(a[i]-b.data[j])*f;g.putImageData(d,X,Y)};
 const view=()=>c.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
 const commit=()=>{if(!pv)return;if(tab==='bg'&&sm){x.putImageData(pv,0,0);x.globalCompositeOperation='destination-in';x.drawImage(sm,0,0,c.width,c.height);x.globalCompositeOperation='source-over'}
  add(snapPx(pv));if(tab==='sun'||tab==='sharp')LOG.push({t:tab,v:inputs().map(e=>e.type==='checkbox'?e.checked:e.value),sp:sp.slice()});pv=null;dirty=false;if(tab==='text'){q('ztv').value='';pos=null}if(tab==='dbl'){second=null;off=[0,0]}am=dm=sm=null;vu=[];vr=[]};
@@ -152,11 +154,13 @@ function warp(cx,cy,R,map){const W=c.width,H=c.height,a=get(),o=new ImageData(ne
   const i=u|0,j=v|0,fu=u-i,fv=v-j,p=(j*W+i)*4;for(let k=0;k<4;k++)o.data[(y*W+X)*4+k]=a.data[p+k]*(1-fu)*(1-fv)+a.data[p+4+k]*fu*(1-fv)+a.data[p+W*4+k]*(1-fu)*fv+a.data[p+W*4+4+k]*fu*fv}x.putImageData(o,0,0)}
 const xy=e=>{const r=c.getBoundingClientRect(),k=c.width/r.width;return[Math.round((e.clientX-r.left)*k),Math.round((e.clientY-r.top)*k),k]};
 function dab(px,py,k){
+ const rz={hide:'zhz',heal:'zhs',bg:'zbt'}[tab];if(rz)grow(px,py,q(rz).value*k+2);
  if(tab==='hide'){x.save();x.beginPath();x.arc(px,py,q('zhz').value*k,0,7);x.clip();x.drawImage(fx,0,0);x.restore()}
- else if(tab==='heal'){const R=q('zhs').value*k;x.fillStyle='rgba(255,0,80,.25)';x.beginPath();x.arc(px,py,R,0,7);x.fill();for(let y=Math.max(1,py-R|0);y<Math.min(c.height-1,py+R);y++)for(let X=Math.max(1,px-R|0);X<Math.min(c.width-1,px+R);X++)if(Math.hypot(X-px,y-py)<R)mask[y*c.width+X]=1}
+ else if(tab==='heal'){const R=q('zhs').value*k;x.fillStyle='rgba(255,0,80,.25)';x.beginPath();x.arc(px,py,R,0,7);x.fill();for(let y=Math.max(1,py-R|0);y<Math.min(c.height-1,py+R);y++){const s=Math.sqrt(Math.max(0,R*R-(y-py)**2)),a=Math.max(1,px-s|0),b=Math.min(c.width-1,Math.ceil(px+s));if(b>a)mask.fill(1,y*c.width+a,y*c.width+b)}}
  else if(tab==='bg'){x.save();if(q('zbm').value==='restore'){x.beginPath();x.arc(px,py,q('zbt').value*k/2,0,7);x.clip();x.drawImage(origC,0,0);return x.restore()}x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,q('zbt').value*k/2,0,7);x.fill();x.restore()}
  else{const[mode,a,fix]=q('zmm').value.split('|'),R=q('zms').value*k,p=paint.getContext('2d'),g=p.createRadialGradient(px,py,0,px,py,R),col=fix||q('zmc').value;g.addColorStop(0,col);g.addColorStop(.5,col+'cc');g.addColorStop(1,col+'00');p.fillStyle=g;p.fillRect(px-R,py-R,R*2,R*2);
-  x.putImageData(pre,0,0);x.save();x.globalCompositeOperation=mode;x.globalAlpha=Math.min(1,a*q('zmf').value/100);x.drawImage(paint,0,0);x.restore()}}
+  const X0=Math.max(0,px-R-1|0),Y0=Math.max(0,py-R-1|0),w=Math.min(c.width,px+R+2|0)-X0,h=Math.min(c.height,py+R+2|0)-Y0;if(w<1||h<1)return;
+  x.putImageData(pre,0,0,X0,Y0,w,h);x.save();x.globalCompositeOperation=mode;x.globalAlpha=Math.min(1,a*q('zmf').value/100);x.drawImage(paint,X0,Y0,w,h,X0,Y0,w,h);x.restore()}}
 function start(e){const[px,py,k]=xy(e);
  if(tab==='frame'){const i=cells.findIndex(([X,Y,w,h])=>px>=X&&px<=X+w&&py>=Y&&py<=Y+h);if(fr&&i>=0){cur=i;q('zfz').value=(photos[i]?.z||1)*100;drag=[px,py]}return}
  if(!origC)return;
@@ -167,7 +171,7 @@ function start(e){const[px,py,k]=xy(e);
  if(tab==='bg'&&q('zbm').value==='wand')return wand(px,py);
  if(tab==='face'){const R=q('zfs').value*k,m=q('zfm').value;if(m==='push'){down=[px,py]}else{const s=(m==='big'?.25:-.25)*q('zfk').value/100;warp(px,py,R,(X,y,r)=>{const f=1-s*(1-r)**2;return[px+(X-px)*f,py+(y-py)*f]})}return}
  if(tab==='hide'){const n=Math.max(c.width,c.height)/60,t=mk(c.width/n|0||1,c.height/n|0||1);t.getContext('2d').drawImage(c,0,0,t.width,t.height);fx=mk(c.width,c.height);const f=fx.getContext('2d');f.imageSmoothingEnabled=q('zhm').value==='blur';f.drawImage(t,0,0,c.width,c.height)}
- if(tab==='heal')mask=new Uint8Array(c.width*c.height);if(tab==='make')paint=mk(c.width,c.height);down=[px,py];dab(px,py,k)}
+ if(tab==='heal')mask=new Uint8Array(c.width*c.height);if(tab==='make')paint=mk(c.width,c.height);down=[px,py];bx=null;dab(px,py,k)}
 function move(e){const[px,py,k]=xy(e);
  if(drag){if(tab==='frame'){const p=photos[cur];if(p){p.dx+=px-drag[0];p.dy+=py-drag[1]}}
   else if(masking()){if(px===drag[0]&&py===drag[1])return;const n=Math.ceil(Math.hypot(px-drag[0],py-drag[1])/(5*k))||1;for(let i=1;i<=n;i++)brush(drag[0]+(px-drag[0])*i/n,drag[1]+(py-drag[1])*i/n,k)}
@@ -175,8 +179,8 @@ function move(e){const[px,py,k]=xy(e);
  if(down&&tab!=='face'){const n=Math.ceil(Math.hypot(px-down[0],py-down[1])/(4*k))||1;for(let i=1;i<=n;i++)dab(down[0]+(px-down[0])*i/n|0,down[1]+(py-down[1])*i/n|0,k);down=[px,py]}}
 function end(e){if(drag){if(tab==='bg'&&path&&path.length>2){const g=sm.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#3f7';g.beginPath();path.forEach(p=>g.lineTo(...p));g.fill()}path=null;if(masking()){const m=tab==='aura'?am:tab==='dbl'?dm:null;if(m&&mpre)mix(m.getContext('2d'),m,mpre,q(tab==='aura'?'zaf':'zdk').value/100);mpre=null;later()}else note()}drag=null;pushed=false;if(!down)return;const[px,py,k]=xy(e),[ax,ay]=down;down=null;
  if(tab==='face')warp(px,py,q('zfs').value*k,(X,y,r)=>{const f=(1-r*r)**2*q('zfk').value/100;return[X-(px-ax)*f,y-(py-ay)*f]});
- if(tab==='hide'||tab==='bg')mix(x,c,pre,q(tab==='hide'?'zhh':'zbf').value/100);
- if(tab==='heal'){const b=pre,f=q('zhf').value/100;work(()=>{x.putImageData(b,0,0);heal();mix(x,c,b,f)})}}
+ if(tab==='hide'||tab==='bg')mix(x,c,pre,q(tab==='hide'?'zhh':'zbf').value/100,bx);
+ if(tab==='heal'){const b=pre,f=q('zhf').value/100,r=bx;work(()=>{x.putImageData(b,0,0);heal();mix(x,c,b,f,r)})}}
 /* một ngón: sửa; hai ngón: phóng và dời ảnh */
 const M=c.parentElement,two=()=>{const[a,b]=[...P2.values()],r=M.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2-r.left-r.width/2,y:(a[1]+b[1])/2-r.top-r.height/2}};
 M.onpointerdown=e=>{try{M.setPointerCapture(e.pointerId)}catch(_){}P2.set(e.pointerId,[e.clientX,e.clientY]);
@@ -188,8 +192,8 @@ const open=(f,done)=>{if(!f)return;const i=new Image();i.onload=()=>{done(i);URL
 q('zso').onchange=e=>open(e.target.files[0],i=>{own=true;opened=i;load(i,i.width,i.height);setTab(tab)});
 q('zdf').onchange=e=>open(e.target.files[0],i=>{second=i;dirty=true;preview()});
 q('znf').onchange=e=>open(e.target.files[0],i=>{bgImg=i;q('znm').value='img';dirty=true;preview()});
-st.addEventListener('input',e=>{const t=e.target;if(t.type==='file'||t.id==='zax')return;if(tab==='frame'){if(t.id==='zfz'&&photos[cur])photos[cur].z=t.value/100;begin();later()}else if(PRE.includes(tab)){dirty=true;later()}});
-st.addEventListener('change',e=>{const t=e.target;if(t.type==='file')return;if(t.id==='zbm'){if(!masking()){restore();sm=null;dirty=false;vu=[]}return}
+st.addEventListener('input',e=>{const t=e.target;if(t.type==='file'||t.id==='zax')return;if(tab==='frame'){if(t.id==='zfz'&&photos[cur])photos[cur].z=t.value/100;begin();later()}else if(PRE.includes(tab)){dirty=true;if(t.id!=='zsa')later()}});
+st.addEventListener('change',e=>{const t=e.target;if(t.type==='file')return;if(t.id==='zsa')later();if(t.id==='zbm'){if(!masking()){restore();sm=null;dirty=false;vu=[]}return}
  if(/^z(dt|dh|ds|ae|ab|ax)$/.test(t.id)){last=cfg();return}if(tab==='frame'){if(last.v[0])note();else last=cfg()}else if(PRE.includes(tab))note()});
 q('zaa').onclick=()=>autoAura(.5,.5);
 q('zcut').onclick=()=>{if(sm)commit()};
