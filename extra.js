@@ -6,16 +6,24 @@ el(`<style>#msg{z-index:1000}.xo{position:fixed;inset:0;z-index:900;background:#
 header .xb{font-size:12px;padding:4px 10px;margin-left:4px}#tet{display:flex;gap:4px;margin-left:auto}#tet .xb{font-size:12px;padding:6px 7px;opacity:.55}#tet [aria-pressed=true]{opacity:1;color:#f2c14e!important;background:#171006!important}.tfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fw{z-index:3}#fx{z-index:4}body:has(#edit:not([hidden]) #work:not([hidden])) .tfx{display:none}</style>`,document.head);
 const head=document.querySelector('header'),hb=(t,f)=>el(`<button class="xb">${t}</button>`,head).onclick=f;
 /* bộ lọc */
-const F=el(`<div class="xo" hidden><b>Bộ lọc màu</b><div><input id="fc" placeholder="Nhập mã mở khoá" autocapitalize="characters"> <button id="fo" class="go">Mở khoá</button></div><div class="xl" id="fl"></div><button id="fp" hidden>Đăng công thức của tôi thành bộ lọc</button><button id="fx0">Đóng</button></div>`);
+const F=el(`<div id="flt" hidden><div class="fh"><b>Bộ lọc màu</b><button id="fx0" aria-label="Đóng">✕</button></div><div class="fk"><input id="fc" placeholder="Nhập mã mở khoá" autocapitalize="characters"><button id="fo" class="go">Mở khoá</button></div><div id="fl"></div><div class="fa" hidden><button id="fn" class="go">Cập nhật công thức mới</button><button id="fp">Đăng lại tất cả</button></div></div>`);
+el(`<style>#flt{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#100c06f5;color:#f6ead0;border-top:1px solid #f2c14e55;border-radius:18px 18px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}#flt[hidden],#flt [hidden]{display:none}
+#flt button,#flt input{background:#171006;color:#f6ead0;border:1px solid #f2c14e55;border-radius:16px;padding:7px 12px;font-size:13px}#flt .go{color:#1a1202}
+.fh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.fk,.fa{display:flex;gap:8px}.fk input,.fa button{flex:1;min-width:0}
+#fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:74px;align-items:center;font-size:13px}
+#flt #fl button{flex:0 0 94px;height:74px;padding:13px 5px;border-radius:10px;font-size:11.5px;line-height:1.25;overflow:hidden;background:repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px 4px/calc(100% - 8px) 4px no-repeat,repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px calc(100% - 4px)/calc(100% - 8px) 4px no-repeat,linear-gradient(160deg,#37270a,#120c03)}
+#flt #fl button[aria-pressed=true]{border:2px solid #ffe29a;color:#ffe29a}body:has(#flt:not([hidden])) #msg{bottom:calc(220px + env(safe-area-inset-bottom))}</style>`,document.head);
 const store_=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
 const dev=()=>store_('wc_dev')||store_('wc_dev',crypto.randomUUID());
-const got={};
+const got={};let pick_='',busy_=0;
 async function open_(code){if(!sb)return say('Cần có mạng để mở bộ lọc.');const id=dev();if(!id)return say('Trình duyệt đang chặn bộ nhớ, chưa mở khoá được.');
  if(code){const a=await sb.rpc('redeem_code',{p_code:code,p_device:id});if(a.error)return say(a.error.message);store_('wc_ok','1');say('Đã mở khoá bộ lọc.')}
- const r=await sb.rpc('list_filters',{p_device:id});if(r.error)return say(r.error.message);$('fc').parentElement.hidden=true;$('fl').innerHTML='';
- for(const f of r.data){const b=el('<button></button>',$('fl'));b.textContent=f.name;b.onclick=async()=>{if(!src)return say('Hãy chọn ảnh trước.');if(!got[f.name]){b.disabled=true;say('Đang tải bộ lọc…');const x=await sb.rpc('get_filter',{p_device:id,p_name:f.name});b.disabled=false;if(x.error||!x.data)return say('Không tải được bộ lọc, thử lại.');got[f.name]=x.data;say('')}unpack(got[f.name]);F.hidden=true}}
- if(!r.data.length)$('fl').textContent='Chưa có bộ lọc nào.'}
-const openF=()=>{F.hidden=false;$('fp').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
+ const r=await sb.rpc('list_filters',{p_device:id});if(r.error)return say(r.error.message);$('fc').parentElement.hidden=true;const l=$('fl'),at=l.scrollLeft;l.innerHTML='';
+ for(const f of r.data){const b=el('<button></button>',l);b.textContent=f.name;b.setAttribute('aria-pressed',f.name===pick_);b.onclick=async()=>{if(!src)return say('Hãy chọn ảnh trước.');const me=++busy_;
+  if(!got[f.name]){say('Đang tải bộ lọc…');const x=await sb.rpc('get_filter',{p_device:id,p_name:f.name});if(x.error||!x.data)return say('Không tải được bộ lọc, thử lại.');got[f.name]=x.data}
+  if(me!==busy_)return;snap();unpack(got[f.name]);show(tab);pick_=f.name;for(const o of l.children)o.setAttribute('aria-pressed',o===b);say('Đã áp '+f.name+'.')}}
+ if(!r.data.length)l.textContent='Chưa có bộ lọc nào.';l.scrollLeft=at}
+const openF=()=>{F.hidden=false;F.querySelector('.fa').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
 hb('Bộ lọc',openF);
 new MutationObserver(()=>{const t=$('strip');if(document.body.dataset.m!=='fix'||$('sfl'))return;const b=document.createElement('button');b.id='sfl';
  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="15" r="5.5"/></svg><span>Bộ lọc</span>';
@@ -32,6 +40,12 @@ $('fp').onclick=async()=>{const b=$('fp'),t=b.textContent;if(b.disabled)return;b
    if(r.error){err=r.error.message;break}n++}
   say(err?`Mới đăng ${n}/${a.length} bộ lọc, lỗi: ${err}`:`Đã đăng ${n} bộ lọc.`);if(store_('wc_ok'))await open_()}
  catch(e){say('Lỗi: '+e.message)}finally{b.disabled=false;b.textContent=t}};
+/* chỉ đưa lên công thức mới hoặc vừa sửa: máy chủ tự so với bộ lọc đã đăng, không tải lại cả kho */
+$('fn').onclick=async()=>{const b=$('fn');if(b.disabled)return;b.disabled=true;b.textContent='Đang cập nhật…';
+ try{await ready;await queueSync();if(!pushOk)return say('Công thức chưa đồng bộ lên tài khoản. Kiểm tra mạng rồi bấm lại.');
+  const r=await sb.rpc('publish_new');if(r.error)return say(r.error.message);const d=r.data;for(const k in got)delete got[k];
+  if(store_('wc_ok'))await open_();say((d.added+d.updated?`Thêm ${d.added} mới, cập nhật ${d.updated} bộ lọc.`:'Không có công thức mới.')+(d.dup.length?' Trùng màu: '+d.dup.join('; '):''))}
+ catch(e){say('Lỗi: '+e.message)}finally{b.disabled=false;b.textContent='Cập nhật công thức mới'}};
 /* cắt tự do */
 const C=el(`<div class="xo" hidden><div id="cst"><div id="cw"><canvas></canvas><div id="cb">${['0;top:0','100%;top:0','0;top:100%','100%;top:100%'].map((p,i)=>`<i data-h="${i}" style="left:${p}"></i>`).join('')}</div></div></div><button id="cok" class="go">Cắt</button><button id="cx">Huỷ</button></div>`);
 const w=$('cw'),cb=$('cb');let R,D;
