@@ -24,7 +24,14 @@ new MutationObserver(()=>{const t=$('strip');if(document.body.dataset.m!=='fix'|
 el('<small id="by">by persimmon1618</small>',$('drop'));
 el('<style>#drop>#by{align-self:flex-end;margin:8px -18px -12px 0}</style>',document.head);
 $('fo').onclick=()=>{const c=$('fc').value.trim().toUpperCase();if(c)open_(c)};$('fx0').onclick=()=>F.hidden=true;
-$('fp').onclick=async()=>{await ready;const r=await sb.rpc('publish_filters',{p:Object.fromEntries(Object.entries(load()).filter(([n])=>!n.startsWith('★ ')))});say(r.error?r.error.message:'Đã đăng '+r.data+' bộ lọc.')};
+$('fp').onclick=async()=>{const b=$('fp'),t=b.textContent;if(b.disabled)return;b.disabled=true;let n=0,err='';
+ try{await ready;const a=Object.entries(load()).filter(([k,v])=>v&&!k.startsWith('★ '));
+  /* gửi từng công thức: gộp cả kho vào một lượt (vài MB) thì mạng điện thoại dễ đứt */
+  for(const[k,v]of a){b.textContent=`Đang đăng ${n+1}/${a.length}…`;let r;
+   for(let i=1;i<=3;i++){r=await sb.rpc('publish_filters',{p:{[k]:v}});if(!r.error||!/load failed|fetch|network|timeout/i.test(r.error.message))break;if(i<3)await new Promise(s=>setTimeout(s,1500*i))}
+   if(r.error){err=r.error.message;break}n++}
+  say(err?`Mới đăng ${n}/${a.length} bộ lọc, lỗi: ${err}`:`Đã đăng ${n} bộ lọc.`);if(store_('wc_ok'))await open_()}
+ catch(e){say('Lỗi: '+e.message)}finally{b.disabled=false;b.textContent=t}};
 /* cắt tự do */
 const C=el(`<div class="xo" hidden><div id="cst"><div id="cw"><canvas></canvas><div id="cb">${['0;top:0','100%;top:0','0;top:100%','100%;top:100%'].map((p,i)=>`<i data-h="${i}" style="left:${p}"></i>`).join('')}</div></div></div><button id="cok" class="go">Cắt</button><button id="cx">Huỷ</button></div>`);
 const w=$('cw'),cb=$('cb');let R,D;
