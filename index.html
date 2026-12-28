@@ -243,7 +243,8 @@ function motion(d,W,H,len,deg){const c=Math.cos(deg*Math.PI/180),q=Math.sin(deg*
  for(let o=len/2;o>=1;o/=2){const s=d.slice(),dx=Math.round(c*o/2),dy=Math.round(q*o/2);
   for(let y=0,i=0;y<H;y++){const y1=Math.max(0,Math.min(H-1,y-dy)),y2=Math.max(0,Math.min(H-1,y+dy));for(let x=0;x<W;x++,i+=4){const a=(y1*W+Math.max(0,Math.min(W-1,x-dx)))*4,b=(y2*W+Math.max(0,Math.min(W-1,x+dx)))*4;for(let k=0;k<3;k++)d[i+k]=(s[a+k]+s[b+k])/2}}}}
 function glow(d,W,H,g){const v_=[];for(let i=0;i<d.length;i+=4*97)v_.push(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);v_.sort((p,q)=>p-q);const T_=Math.max(60,Math.min(150,v_[v_.length*.9|0]||150)),k=250/Math.max(W,H),w=Math.max(2,W*k|0),h=Math.max(2,H*k|0),m=new Uint8ClampedArray(w*h*4);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const i=(((y+b/4)*H/h|0)*W+((x+a/4)*W/w|0))*4,t=sm((lm(d,i)-T_)/90)/16;for(let c=0;c<3;c++)m[o+c]+=Math.round(d[i+c]*t)}}
+ /* ảnh nhỏ (bản xem trước) thì lấy ít mẫu hơn */
+ const S=H<h*2?2:4;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;for(let b=0;b<S;b++)for(let a=0;a<S;a++){const i=(((y+b/S)*H/h|0)*W+((x+a/S)*W/w|0))*4,t=sm((lm(d,i)-T_)/90)/(S*S);for(let c=0;c<3;c++)m[o+c]+=Math.round(d[i+c]*t)}}
  box(m,w,h,5);const f=g/100*2.5/255;
  for(let y=0,i=0;y<H;y++){const gy=y*(h-1)/H,j=gy|0,v=gy-j;for(let x=0;x<W;x++,i+=4){const gx=x*(w-1)/W,q=gx|0,u=gx-q,p=(j*w+q)*4,n=p+w*4;
   for(let c=0;c<3;c++){const bl=(m[p+c]*(1-u)+m[p+4+c]*u)*(1-v)+(m[n+c]*(1-u)+m[n+4+c]*u)*v;d[i+c]+=(255-d[i+c])*Math.min(1,bl*f)}}}}
@@ -617,4 +618,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=8"></script><script src="tools.js?v=10"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script><script src="multi.js?v=1"></script></body></html>
+<script src="cloud.js?v=9"></script><script src="tools.js?v=11"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script><script src="multi.js?v=2"></script><script src="fast.js?v=1"></script></body></html>

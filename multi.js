@@ -138,7 +138,7 @@ refTable=function(src,r,mode,keep){if(mode!=='multi')return oldTable(src,r,mode,
  const R=parts(scan(px(ref,900))),all=R.fg.concat(R.sky),T=toneOf(all),lut=toneFix(makeLut(hueFn(src,r),keep),T,T.w);
  lut.multi=R;return lut};/* bảng tra này chỉ dùng cho video và công thức đã lưu */
 lutNow=function(){if(!refLut?.multi||vid)return oldLut();const keep=refLut;refLut=null;try{return oldLut()||makeLut(x=>x,false)}finally{refLut=keep}};
-process=function(im){const R=refLut?.multi;if(!R||vid)return oldProcess(im);
+process=function(im){const R=refLut?.multi;if(!R||vid||!+P.str)return oldProcess(im);/* độ mạnh 0 = ảnh gốc, khỏi phân tích */
  const str=P.str/100,sk=+$('sky').value/100,kl=$('keep').checked,key=[str,sk,kl].join();let c=done.get(im);
  if(!c||c.key!==key||c.R!==R){c={key,R,out:apply(im,R,str,sk,kl)};done.set(im,c);if(c.out.found.length)say('Đa màu, đã ghép: '+c.out.found.join(', ')+'.')}
  return oldProcess(copyIm(c.out))};

@@ -21,33 +21,39 @@ const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h
 let tab='heal',hist=[],pv=null,second=null,pos=null,down=null,mask=null,paint=null,redo=[],dirty=false,off=[0,0],bgImg=null,origC=null,pushed=false,fx=null,z=1,tx=0,ty=0,pinch=null,drag=null,pr=0,cmp=null,fc=null,sImg=null,own=false,back=[],sLut=null,sig='';
 const PRE=['dbl','text','sharp','back','sun','aura'],P2=new Map();
 const get=()=>x.getImageData(0,0,c.width,c.height),add=f=>{hist.push(f);if(hist.length>6)hist.shift();redo=[]},push=()=>{pre=get();add(snapPx(pre))},
-snapPx=(d=get(),o=own,g=origC,n=pages,l=LOG.slice())=>()=>{const r=snapPx();LOG=l;c.width=d.width;c.height=d.height;x.putImageData(d,0,0);own=o;origC=g;pages=n;fr=false;q('zfl').value='';return r},restore=()=>{if(pv){x.putImageData(pv,0,0);pv=null}};
+snapPx=(d=get(),o=own,g=origC,n=pages,l=LOG.slice())=>()=>{const r=snapPx();LOG=l;c.width=d.width;c.height=d.height;x.putImageData(d,0,0);own=o;origC=g;pages=n;fr=false;q('zfl').value='';return r},restore=()=>{if(pv){unlo();x.putImageData(pv,0,0);pv=null}};
+/* đang kéo thì xem trước trên bản nhỏ (tối đa LOW px), thả tay dựng lại cỡ đầy đủ */
+const LOW=1100;let hot=false,lo=0,loF=0,pvS=null;
+function unlo(){if(!lo)return;lo=0;c.width=pv.width;c.height=pv.height}
 /* lực cọ: trộn kết quả nét vẽ với trước đó */
 let LOG=[],mpre=null;
 let bx=null;const grow=(px,py,r)=>{bx=bx?[Math.min(bx[0],px-r),Math.min(bx[1],py-r),Math.max(bx[2],px+r),Math.max(bx[3],py+r)]:[px-r,py-r,px+r,py+r]};
 const mix=(g,el,b,f,box_)=>{if(f>=1||!b)return;const[x0,y0,x1,y1]=box_||[0,0,el.width,el.height],X=Math.max(0,x0|0),Y=Math.max(0,y0|0),w=Math.min(el.width,Math.ceil(x1))-X,h=Math.min(el.height,Math.ceil(y1))-Y;if(w<1||h<1)return;
  const d=g.getImageData(X,Y,w,h),a=d.data;for(let y=0,i=0;y<h;y++)for(let j=((y+Y)*el.width+X)*4,e=j+w*4;j<e;j++,i++)a[i]=b.data[j]+(a[i]-b.data[j])*f;g.putImageData(d,X,Y)};
 const view=()=>c.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
-const commit=()=>{if(!pv)return;if(tab==='bg'&&sm){x.putImageData(pv,0,0);x.globalCompositeOperation='destination-in';x.drawImage(sm,0,0,c.width,c.height);x.globalCompositeOperation='source-over'}
+const commit=()=>{if(!pv)return;if(lo)preview();if(tab==='bg'&&sm){x.putImageData(pv,0,0);x.globalCompositeOperation='destination-in';x.drawImage(sm,0,0,c.width,c.height);x.globalCompositeOperation='source-over'}
  add(snapPx(pv));if(tab==='sun'||tab==='sharp')LOG.push({t:tab,v:inputs().map(e=>e.type==='checkbox'?e.checked:e.value),sp:sp.slice()});pv=null;dirty=false;if(tab==='text'){q('ztv').value='';pos=null}if(tab==='dbl'){second=null;off=[0,0]}am=dm=sm=null;vu=[];vr=[]};
-const later=()=>{if(!pr)pr=requestAnimationFrame(()=>{pr=0;if(tab!=='frame')preview();else if(fr)compose(true)})};
+const later=()=>{if(!pr)pr=requestAnimationFrame(()=>{pr=0;if(tab!=='frame')preview(hot);else if(fr)compose(true,hot)})};
 const work=fn=>{q('zw').style.display='flex';requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){alert('Lỗi: '+e.message)}q('zw').style.display='none'}))};
 /* tách nền: phần đã xoá vẫn hiện mờ dưới lớp xanh lá để biết chỗ mà khôi phục (chỉ để xem, không lưu vào ảnh) */
 const tint=()=>{c.style.background=tab==='bg'&&origC?`linear-gradient(#4dff8866,#4dff8866),url(${origC.toDataURL('image/jpeg',.7)}) center/100% 100%`:''};
 function setTab(k){if(fr){compose();fr=false}if(dirty)commit();else restore();am=dm=sm=null;vu=[];vr=[];tab=k;st.querySelectorAll('.o').forEach(e=>e.style.display=e.dataset.t===k?'flex':'none');st.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===k?'on':'');last=cfg();preview();tint()}
 function load(src,w,h){const k=Math.min(1,3000/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(src,0,0,c.width,c.height);origC=mk(c.width,c.height);origC.getContext('2d').drawImage(c,0,0);hist=[];redo=[];LOG=[];pv=null;pos=null;dirty=false;off=[0,0];am=dm=sm=null;vu=[];vr=[];photos=[];fr=false;pages=1;q('zfl').value='';z=1;tx=ty=0;view()}
 const cover=(im,m=1,d=[0,0],g=x)=>{const k=Math.max(c.width/im.width,c.height/im.height)*m,w=im.width*k,h=im.height*k;g.drawImage(im,(c.width-w)/2+d[0],(c.height-h)/2+d[1],w,h)};
-function backdrop(){const W=c.width,H=c.height,f=+q('zne').value,m=q('znm').value;
- if(f){if(!fc||fc.b!==pv||fc.f!==f){const d=get(),a=new Uint8ClampedArray(d.data.length);for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=d.data[i+3];box(a,W,H,f);for(let i=0;i<a.length;i+=4)d.data[i+3]=Math.min(d.data[i+3],a[i]);fc={b:pv,f,d}}x.putImageData(fc.d,0,0)}
+function backdrop(k){const W=c.width,H=c.height,f=+q('zne').value?Math.max(1,Math.round(q('zne').value*k)):0,m=q('znm').value;
+ if(f){if(!fc||fc.b!==pv||fc.f!==f||fc.d.width!==W){const d=get(),a=new Uint8ClampedArray(d.data.length);for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=d.data[i+3];box(a,W,H,f);for(let i=0;i<a.length;i+=4)d.data[i+3]=Math.min(d.data[i+3],a[i]);fc={b:pv,f,d}}x.putImageData(fc.d,0,0)}
  x.globalCompositeOperation='destination-over';
  if(m==='color'){x.fillStyle=q('znc').value;x.fillRect(0,0,W,H)}
  if(m==='img'&&bgImg)cover(bgImg);
  if(m==='blur'){let s=origC;for(const n of[4,6]){const t=mk(s.width/n|0||1,s.height/n|0||1);t.getContext('2d').drawImage(s,0,0,t.width,t.height);s=t}x.imageSmoothingQuality='high';x.drawImage(s,0,0,W,H)}}
-function preview(){const cutting=tab==='bg'&&sm;if(!(PRE.includes(tab)||cutting)||!c.width||!origC)return;if(!pv)pv=get();x.putImageData(pv,0,0);x.save();
- if(tab==='dbl'&&second){const t=mk(c.width,c.height),g=t.getContext('2d');cover(second,q('zdz').value/100,off,g);if(dm){g.globalCompositeOperation='destination-out';g.drawImage(dm,0,0,c.width,c.height)}x.globalCompositeOperation=q('zdm').value;x.globalAlpha=q('zdo').value/100;x.drawImage(t,0,0)}
+function preview(fast){const cutting=tab==='bg'&&sm;if(!(PRE.includes(tab)||cutting)||!c.width||!origC)return;if(!pv)pv=get();const k=fast&&tab!=='sharp'?Math.min(1,LOW/Math.max(pv.width,pv.height)):1;
+ if(k<1){const w=pv.width*k|0,h=pv.height*k|0;if(!pvS||pvS.of!==pv){const f=mk(pv.width,pv.height);f.getContext('2d').putImageData(pv,0,0);const t=mk(w,h);t.getContext('2d').drawImage(f,0,0,w,h);pvS={of:pv,c:t}}
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}lo=k;x.clearRect(0,0,w,h);x.drawImage(pvS.c,0,0)}else{unlo();x.putImageData(pv,0,0)}
+ x.save();
+ if(tab==='dbl'&&second){const t=mk(c.width,c.height),g=t.getContext('2d');cover(second,q('zdz').value/100,off.map(v=>v*k),g);if(dm){g.globalCompositeOperation='destination-out';g.drawImage(dm,0,0,c.width,c.height)}x.globalCompositeOperation=q('zdm').value;x.globalAlpha=q('zdo').value/100;x.drawImage(t,0,0)}
  if(cutting){x.globalAlpha=.4;x.drawImage(sm,0,0,c.width,c.height)}
- if(tab==='text'&&q('ztv').value){const f=`40px "${q('ztf').value}"`;document.fonts.load(f,q('ztv').value).then(l=>{if(l.length&&!document.fonts.check(f))preview()});drawText(x,c,pos)}
- if(tab==='back')backdrop();
+ if(tab==='text'&&q('ztv').value){const f=`40px "${q('ztf').value}"`;document.fonts.load(f,q('ztv').value).then(l=>{if(l.length&&!document.fonts.check(f))preview()});drawText(x,c,pos&&pos.map(v=>v*k))}
+ if(tab==='back')backdrop(k);
  if(tab==='sun')sun();
  if(tab==='aura'&&am)aura();
  x.restore();if(tab==='sharp')sharpen(q('zsa').value/100)}
@@ -120,14 +126,14 @@ const LAY={v2:[1,[[0,0,1,.5],[0,.5,1,.5]]],h2:[1,[[0,0,.5,1],[.5,0,.5,1]]],t3:[1
 s2:[2,[[0,0,.38,1],[.38,0,.3,.6],[.38,.6,.3,.4],[.68,.08,.32,.84]]],s3:[3,[[0,0,.26,1],[.26,0,.3,.5],[.26,.5,.3,.5],[.56,.08,.26,.84],[.82,0,.18,1]]],pano:[3,[[0,0,1,1]]]};
 const grid=(n,m)=>[1,Array.from({length:n*m},(_,i)=>[i%n/n,(i/n|0)/m,1/n,1/m])];
 Object.assign(LAY,{i2d:grid(2,1),i2n:grid(1,2),i3n:grid(1,3),i3d:grid(3,1),i4:grid(2,2),i6:grid(2,3),i8:grid(2,4),i12:[1,[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]]]});
-function compose(guide){const l=q('zfl').value,T=LAY[l];if(!T)return;const W=1080*T[0],flat=l[0]==='i',H=flat?1920:+q('zfr').value,g=flat||l==='pano'?0:+q('zfg').value,rd=flat?0:+q('zfd').value;if(flat)q('zfr').value='1920';
- pages=T[0];c.width=W;c.height=H;x.fillStyle=q('zfc').value;x.fillRect(0,0,W,H);
+function compose(guide,fast){const l=q('zfl').value,T=LAY[l];if(!T)return;const W=1080*T[0],flat=l[0]==='i',H=flat?1920:+q('zfr').value,g=flat||l==='pano'?0:+q('zfg').value,rd=flat?0:+q('zfd').value;if(flat)q('zfr').value='1920';
+ pages=T[0];const k=fast?Math.min(1,LOW/Math.max(W,H)):1;loF=k<1?W:0;c.width=W*k|0;c.height=H*k|0;x.setTransform(k,0,0,k,0,0);x.fillStyle=q('zfc').value;x.fillRect(0,0,W,H);
  cells=T[1].map(([a,b,w,h])=>[g+a*(W-g),g+b*(H-g),w*(W-g)-g,h*(H-g)-g]);
  cells.forEach(([X,Y,w,h],i)=>{x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rd):x.rect(X,Y,w,h);x.clip();const p=photos[i];
   if(p){const n=Math.max(w/p.im.width,h/p.im.height)*p.z,iw=p.im.width*n,ih=p.im.height*n,mx=(iw-w)/2,my=(ih-h)/2;p.dx=Math.max(-mx,Math.min(mx,p.dx));p.dy=Math.max(-my,Math.min(my,p.dy));x.drawImage(p.im,X-mx+p.dx,Y-my+p.dy,iw,ih)}
   else if(guide){x.fillStyle='#8886';x.fillRect(X,Y,w,h);x.fillStyle='#fff';x.font='120px sans-serif';x.textAlign='center';x.fillText(i+1,X+w/2,Y+h/2);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(X,Y,w,h)}x.restore()});
- origC=mk(W,H);origC.getContext('2d').drawImage(c,0,0);
- if(guide){x.save();x.strokeStyle='#f2c14e';x.lineWidth=5;x.setLineDash([24,18]);for(let i=1;i<pages;i++){x.beginPath();x.moveTo(i*1080,0);x.lineTo(i*1080,H);x.stroke()}x.restore()}view()}
+ if(!fast){origC=mk(W,H);origC.getContext('2d').drawImage(c,0,0)}
+ if(guide){x.save();x.strokeStyle='#f2c14e';x.lineWidth=5;x.setLineDash([24,18]);for(let i=1;i<pages;i++){x.beginPath();x.moveTo(i*1080,0);x.lineTo(i*1080,H);x.stroke()}x.restore()}x.setTransform(1,0,0,1,0,0);view()}
 const shrink2=i=>{const n=Math.min(1,2160/Math.max(i.width,i.height)),t=mk(i.width*n|0,i.height*n|0);t.getContext('2d').drawImage(i,0,0,t.width,t.height);return{im:t,z:1,dx:0,dy:0}};
 function begin(){if(fr||!q('zfl').value)return;if(!photos.length&&origC)photos=[shrink2(c)];if(origC)add(snapPx(undefined));own=true;fr=true;cur=0}
 function sharpen(a){const d=get(),s=pv.data,w=c.width,h=c.height;for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=(y*w+X)*4;for(let k=0;k<3;k++){const j=i+k,v=s[j];d.data[j]=v+a*(v-(s[j-4]+s[j+4]+s[j-w*4]+s[j+w*4])/4)}}x.putImageData(d,0,0)}
@@ -152,7 +158,7 @@ function wand(px,py){const W=c.width,H=c.height,im=get(),d=im.data,t=+q('zbt').v
 function warp(cx,cy,R,map){const W=c.width,H=c.height,a=get(),o=new ImageData(new Uint8ClampedArray(a.data),W,H);
  for(let y=Math.max(0,cy-R|0);y<Math.min(H,cy+R);y++)for(let X=Math.max(0,cx-R|0);X<Math.min(W,cx+R);X++){const r=Math.hypot(X-cx,y-cy)/R;if(r>=1)continue;let[u,v]=map(X,y,r);u=Math.min(W-1.001,Math.max(0,u));v=Math.min(H-1.001,Math.max(0,v));
   const i=u|0,j=v|0,fu=u-i,fv=v-j,p=(j*W+i)*4;for(let k=0;k<4;k++)o.data[(y*W+X)*4+k]=a.data[p+k]*(1-fu)*(1-fv)+a.data[p+4+k]*fu*(1-fv)+a.data[p+W*4+k]*(1-fu)*fv+a.data[p+W*4+4+k]*fu*fv}x.putImageData(o,0,0)}
-const xy=e=>{const r=c.getBoundingClientRect(),k=c.width/r.width;return[Math.round((e.clientX-r.left)*k),Math.round((e.clientY-r.top)*k),k]};
+const xy=e=>{const r=c.getBoundingClientRect(),k=(lo?pv.width:loF||c.width)/r.width;return[Math.round((e.clientX-r.left)*k),Math.round((e.clientY-r.top)*k),k]};
 function dab(px,py,k){
  const rz={hide:'zhz',heal:'zhs',bg:'zbt'}[tab];if(rz)grow(px,py,q(rz).value*k+2);
  if(tab==='hide'){x.save();x.beginPath();x.arc(px,py,q('zhz').value*k,0,7);x.clip();x.drawImage(fx,0,0);x.restore()}
@@ -166,7 +172,7 @@ function start(e){const[px,py,k]=xy(e);
  if(!origC)return;
  if(tab==='aura'&&q('zax').value==='tap')return autoAura(px/c.width,py/c.height);
  if(masking()){if(tab==='dbl'&&!second)return;if(tab==='aura'){if(!am)am=mk(c.width/4|0,c.height/4|0);vu.push(layer(am))}else if(tab==='dbl'){dm=dm||half();vu.push(layer(dm))}else{sm=sm||half();vu.push(layer(sm));path=[]}{const m=tab==='aura'?am:tab==='dbl'?dm:null;mpre=m&&m.getContext('2d').getImageData(0,0,m.width,m.height)}vr=[];drag=[px,py];brush(px,py,k);dirty=true;return later()}
- if(['text','dbl','sun'].includes(tab)){drag=[px,py];if(tab==='text')pos=[px,py];if(tab==='sun')sp=[px/c.width,py/c.height];dirty=true;return later()}
+ if(['text','dbl','sun'].includes(tab)){drag=[px,py];if(tab==='text')pos=[px,py];if(tab==='sun')sp=[px/(lo?pv.width:c.width),py/(lo?pv.height:c.height)];dirty=true;return later()}
  if(PRE.includes(tab))return;push();pushed=true;
  if(tab==='bg'&&q('zbm').value==='wand')return wand(px,py);
  if(tab==='face'){const R=q('zfs').value*k,m=q('zfm').value;if(m==='push'){down=[px,py]}else{const s=(m==='big'?.25:-.25)*q('zfk').value/100;warp(px,py,R,(X,y,r)=>{const f=1-s*(1-r)**2;return[px+(X-px)*f,py+(y-py)*f]})}return}
@@ -175,7 +181,7 @@ function start(e){const[px,py,k]=xy(e);
 function move(e){const[px,py,k]=xy(e);
  if(drag){if(tab==='frame'){const p=photos[cur];if(p){p.dx+=px-drag[0];p.dy+=py-drag[1]}}
   else if(masking()){if(px===drag[0]&&py===drag[1])return;const n=Math.ceil(Math.hypot(px-drag[0],py-drag[1])/(5*k))||1;for(let i=1;i<=n;i++)brush(drag[0]+(px-drag[0])*i/n,drag[1]+(py-drag[1])*i/n,k)}
-  else if(tab==='text')pos=[px,py];else if(tab==='sun')sp=[px/c.width,py/c.height];else off=[off[0]+px-drag[0],off[1]+py-drag[1]];drag=[px,py];return later()}
+  else if(tab==='text')pos=[px,py];else if(tab==='sun')sp=[px/(lo?pv.width:c.width),py/(lo?pv.height:c.height)];else off=[off[0]+px-drag[0],off[1]+py-drag[1]];drag=[px,py];return later()}
  if(down&&tab!=='face'){const n=Math.ceil(Math.hypot(px-down[0],py-down[1])/(4*k))||1;for(let i=1;i<=n;i++)dab(down[0]+(px-down[0])*i/n|0,down[1]+(py-down[1])*i/n|0,k);down=[px,py]}}
 function end(e){if(drag){if(tab==='bg'&&path&&path.length>2){const g=sm.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#3f7';g.beginPath();path.forEach(p=>g.lineTo(...p));g.fill()}path=null;if(masking()){const m=tab==='aura'?am:tab==='dbl'?dm:null;if(m&&mpre)mix(m.getContext('2d'),m,mpre,q(tab==='aura'?'zaf':'zdk').value/100);mpre=null;later()}else note()}drag=null;pushed=false;if(!down)return;const[px,py,k]=xy(e),[ax,ay]=down;down=null;
  if(tab==='face')warp(px,py,q('zfs').value*k,(X,y,r)=>{const f=(1-r*r)**2*q('zfk').value/100;return[X-(px-ax)*f,y-(py-ay)*f]});
@@ -183,11 +189,15 @@ function end(e){if(drag){if(tab==='bg'&&path&&path.length>2){const g=sm.getConte
  if(tab==='heal'){const b=pre,f=q('zhf').value/100,r=bx;work(()=>{x.putImageData(b,0,0);heal();mix(x,c,b,f,r)})}}
 /* một ngón: sửa; hai ngón: phóng và dời ảnh */
 const M=c.parentElement,two=()=>{const[a,b]=[...P2.values()],r=M.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2-r.left-r.width/2,y:(a[1]+b[1])/2-r.top-r.height/2}};
-M.onpointerdown=e=>{try{M.setPointerCapture(e.pointerId)}catch(_){}P2.set(e.pointerId,[e.clientX,e.clientY]);
- if(P2.size===2){if(pushed){hist.pop()();pushed=false}down=drag=null;pinch={...two(),z,tx,ty};return}
+M.onpointerdown=e=>{hot=true;try{M.setPointerCapture(e.pointerId)}catch(_){}P2.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P2.size===2){if(pushed){hist.pop()();pushed=false}down=drag=null;settle();hot=false;pinch={...two(),z,tx,ty};return}
  if(P2.size===1&&!pinch&&e.target===c)start(e)};
 M.onpointermove=e=>{if(!P2.has(e.pointerId))return;P2.set(e.pointerId,[e.clientX,e.clientY]);if(!pinch)return move(e);if(P2.size<2)return;const n=two();z=Math.min(8,Math.max(1,pinch.z*n.d/pinch.d));const s=z/pinch.z;tx=z>1?n.x-(pinch.x-pinch.tx)*s:0;ty=z>1?n.y-(pinch.y-pinch.ty)*s:0;view()};
-M.onpointerup=M.onpointercancel=e=>{if(!P2.delete(e.pointerId))return;if(pinch){if(!P2.size)pinch=null;return}end(e)};
+/* thả tay: trả canvas về cỡ đầy đủ */
+function settle(){hot=false;if(lo)preview();if(loF)compose(true)}
+st.addEventListener('pointerdown',e=>{if(e.target.type==='range')hot=true},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(hot&&e.target.type==='range')settle()},true);
+M.onpointerup=M.onpointercancel=e=>{if(!P2.delete(e.pointerId))return;hot=false;if(pinch){if(!P2.size)pinch=null;return}end(e);settle()};
 const open=(f,done)=>{if(!f)return;const i=new Image();i.onload=()=>{done(i);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
 q('zso').onchange=e=>open(e.target.files[0],i=>{own=true;opened=i;load(i,i.width,i.height);setTab(tab)});
 q('zdf').onchange=e=>open(e.target.files[0],i=>{second=i;dirty=true;preview()});
