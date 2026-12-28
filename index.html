@@ -485,19 +485,23 @@ function vdraw(raw){if(!vid)return;const t=$('v');if(!vP||vP.c.width!==t.width||
  vP.draw(vid,raw?null:L,raw);const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(vP.c,0,0);
  $('vt').textContent=clock(vid.currentTime)+' / '+clock(vid.duration||0);if(tab==='an'&&vid.paused){cur=x.getImageData(0,0,t.width,t.height);analyze()}}
 const frame=v=>{const c=cv(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);return c};
-const once=(v,ev)=>new Promise((ok,no)=>{v.addEventListener(ev,ok,{once:true});v.addEventListener('error',()=>no(Error('máy không đọc được video này')),{once:true})});
+const once=(v,ev)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('chờ quá lâu ở bước '+ev)),20000);v.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);no(Error('máy không đọc được video này (mã '+(v.error?.code||'?')+')'))},{once:true})});
 function makeVideo(f){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);return v}
 function closeVideo(){if(!vid)return;vid.pause();URL.revokeObjectURL(vid.src);vid=null;vP=null;document.body.classList.remove('vid');$('vbar').hidden=$('vdl').hidden=true;$('save').textContent='Lưu ảnh'}
 $('fvid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||vBusy)return;say('Đang mở video…');
- try{const v=makeVideo(f);v.muted=true;await once(v,'loadedmetadata');await v.play();v.pause();
+ try{const v=makeVideo(f);v.muted=true;const meta=once(v,'loadedmetadata');v.load();await meta;
+  /* iPhone ở chế độ tiết kiệm pin chặn tự phát: bỏ qua, vẫn đọc khung hình bằng cách tua */
+  await v.play().then(()=>v.pause()).catch(()=>{});
   const s=once(v,'seeked');v.currentTime=Math.min(1,v.duration/10)||.01;await s;
+  if(v.readyState<2)await once(v,'loadeddata');
+  if(!v.videoWidth)throw Error('máy không giải mã được hình của video này');
   closeVideo();vid=v;vFile=f;vBase=base=frame(v);document.body.classList.add('vid');$('v').hidden=$('work').hidden=$('vbar').hidden=false;tab='light';
   $('vseek').max=v.duration;$('vseek').value=v.currentTime;$('save').textContent='Xuất video';$('vplay').textContent='▶';$('vmute').textContent='🔇';
   const loop=()=>{if(vid!==v||v.paused)return;$('vseek').value=v.currentTime;vdraw();requestAnimationFrame(loop)};
   v.onplay=()=>{$('vplay').textContent='❚❚';loop()};
   v.onpause=v.onseeked=()=>{if(vid!==v)return;if(v.paused){$('vplay').textContent='▶';vBase=base=img=frame(v);src=px(base,1000)}vdraw()};
   fresh();say('Video đã mở. Dừng ở khung đẹp nhất rồi chọn ảnh mẫu để khớp theo khung đó.')}
- catch(x){say('Lỗi video: '+x.message)}};
+ catch(x){say('Lỗi video: '+x.name+' – '+x.message)}};
 $('vplay').onclick=()=>vid&&(vid.paused?vid.play():vid.pause());
 $('vseek').oninput=e=>{if(vid)vid.currentTime=+e.target.value};
 $('vmute').onclick=()=>{if(vid){vid.muted=!vid.muted;$('vmute').textContent=vid.muted?'🔇':'🔊'}};
@@ -534,13 +538,13 @@ async function store(o){const data=mem={...o};
 const ready=(async()=>{let old=null,db=null;try{old=JSON.parse(localStorage.getItem('muonmau'))}catch(e){}
  try{db=await rdb('readonly',s=>s.get('all'))}catch(e){dbOk=false;storeErr=e&&e.name||''}
  hasOld=!!old;mem=old||db||{};if(old&&dbOk)await store(old);list()})();
-function list(sel){$('rl').innerHTML='';for(const n of Object.keys(load()).filter(n=>!n.startsWith('★ ')).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(sel)$('rl').value=sel}
+function list(sel){const cur=sel||$('rl').value;$('rl').innerHTML='';for(const n of Object.keys(load()).filter(n=>!n.startsWith('★ ')).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}$('rl').value=cur;if($('rl').selectedIndex<0&&$('rl').options.length)$('rl').selectedIndex=0}
 function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut,near:+$('near').value}}
 function unpack(r){def();for(const k in P)if(!SKIP.includes(k)&&Number.isFinite(r.P[k]))P[k]=r.P[k];
  refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;if(r.near!=null)$('near').value=r.near;show(tab);queue()}
 $('rs').onclick=async()=>{const n=$('rn').value.trim();if(!n)return say('Nhập tên công thức trước.');const r=pack();await ready;const o=load();o[n]=r;const ok=await store(o);list(n);navigator.storage?.persist?.().catch(()=>{});say(ok?'Đã lưu công thức "'+n+'".':'Chưa lưu được vào máy ('+(storeErr||'bộ nhớ bị chặn')+'). Hãy bấm Xuất để giữ công thức.')};
 $('ra').onclick=()=>{const r=load()[$('rl').value];if(r){unpack(r);say('Đã áp công thức.')}};
-let sure=0;$('rd').onclick=async()=>{const n=$('rl').value;if(!n)return;if(Date.now()-sure>3000){sure=Date.now();return say('Bấm Xoá lần nữa để xoá "'+n+'".')}await ready;const o=load();delete o[n];await store(o);list();say('Đã xoá.')};
+let sure=0,sureN='';$('rd').onclick=async()=>{const n=$('rl').value;if(!n)return;if(n!==sureN||Date.now()-sure>3000){sureN=n;sure=Date.now();return say('Bấm Xoá lần nữa để xoá "'+n+'".')}await ready;const o=load();delete o[n];sureN='';await store(o);list();say('Đã xoá.')};
 $('rx').onclick=()=>{const n=$('rl').value,r=load()[n];if(!r)return say('Chưa có công thức để xuất.');save('cong-thuc.json',new Blob([JSON.stringify({name:n,...r})],{type:'application/json'}))};
 $('ri').onchange=async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.P||!r.name)throw 0;await ready;const o=load();o[r.name]={P:r.P,lut:r.lut,near:r.near};await store(o);list(r.name);unpack(r);say('Đã nhập và áp công thức.')}catch(x){say('File công thức không hợp lệ.')}e.target.value=''};
 const CT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
@@ -618,4 +622,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=9"></script><script src="tools.js?v=11"></script><script src="ui.js?v=7"></script><script src="extra.js?v=4"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script><script src="multi.js?v=2"></script><script src="fast.js?v=1"></script><script src="focus.js?v=2"></script></body></html>
+<script src="cloud.js?v=10"></script><script src="tools.js?v=12"></script><script src="ui.js?v=7"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script><script src="multi.js?v=2"></script><script src="fast.js?v=1"></script><script src="focus.js?v=3"></script></body></html>

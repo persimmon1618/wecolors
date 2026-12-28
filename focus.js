@@ -2,7 +2,13 @@
 (()=>{
 document.head.insertAdjacentHTML('beforeend',`<style>
 #zback,#zsave,#pc{display:none}
-body.zf header,body.zf nav,body.zf .top>.row>.file{display:none!important}
+body.vid #strip :is([data-t=geo],[data-t=beauty],[data-t=shape]){display:none!important}
+body.zf header,body.zf nav{display:none!important}
+body.zf .top>.row:not(#vbar){gap:4px!important}
+body.zf .top>.row:not(#vbar)>*{padding:6px 4px;font-size:12.5px;min-width:0}
+body.zf .top>.row:not(#vbar)>.file{font-size:0}
+body.zf .top>.row>.file:has(#fs)::before{content:'Ảnh';font-size:12.5px}
+body.zf .top>.row>.file:has(#fvid)::before{content:'Video';font-size:12.5px}
 body.zf .top{padding-top:env(safe-area-inset-top)!important}
 body.zf .top>.row:not(#vbar){margin:4px 6px;gap:5px}
 body.zf #zback,body.zf #zsave{display:flex}

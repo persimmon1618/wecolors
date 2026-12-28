@@ -244,10 +244,10 @@ q('zsr').onchange=e=>open(e.target.files[0],i=>{sunFrom(i);dirty=true;preview()}
 q('zsok').onclick=()=>work(()=>apply());
 /* hoàn tác ở màn chính lùi được cả bước Áp dụng */
 const snap0=snap,undo0=$('ub').onclick;let rdo=[];
-$('ub').textContent='←';$('ub').insertAdjacentHTML('afterend','<button id="rd" aria-label="Làm lại" disabled>→</button>');
-snap=()=>{const t=H_[H_.length-1];snap0();if(back.length&&back[back.length-1].out!==base)back=[];if(back.length)$('ub').disabled=false;if(H_[H_.length-1]!==t)rdo=[];$('rd').disabled=!rdo.length};
+$('ub').textContent='←';$('ub').insertAdjacentHTML('afterend','<button id="redo" aria-label="Làm lại" disabled>→</button>');
+snap=()=>{const t=H_[H_.length-1];snap0();if(back.length&&back[back.length-1].out!==base)back=[];if(back.length)$('ub').disabled=false;if(H_[H_.length-1]!==t)rdo=[];$('redo').disabled=!rdo.length};
 /* đổi ảnh nền (cắt tự do) mà vẫn hoàn tác được */
-window.rebase=o=>{snap();back.push({out:o,base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();o.steps=base.steps;base=o;G={rot:0,flip:false,ratio:0};P.tilt=P.ox=P.oy=0;rdo=[];$('rd').disabled=true;setup()};
+window.rebase=o=>{snap();back.push({out:o,base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();o.steps=base.steps;base=o;G={rot:0,flip:false,ratio:0};P.tilt=P.ox=P.oy=0;rdo=[];$('redo').disabled=true;setup()};
 /* preset: lặp lại các bước đã Áp dụng (màu rồi nắng/làm nét) */
 window.replaySteps=steps=>{for(const s of steps){unpack(s);const a=grab(1e9),was=tab;c.width=a.width;c.height=a.height;x.drawImage(a,0,0);
  for(const f of s.fx||[]){tab=f.t;inputs().forEach((e,i)=>e.type==='checkbox'?e.checked=f.v[i]:e.value=f.v[i]);sp=f.sp.slice();pv=get();if(tab==='sun'){x.save();sun();x.restore()}else sharpen(q('zsa').value/100);pv=null}
@@ -255,8 +255,8 @@ window.replaySteps=steps=>{for(const s of steps){unpack(s);const a=grab(1e9),was
  back.push({out:o,base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();base=o;hist=[];redo=[];LOG=[];sImg=null;origC=null;fresh()}};
 const cap=()=>({base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_.slice(),B:back.slice()});
 const put=o=>{base=o.base;P={...o.P};G={...o.G};refLut=o.refLut;ref=o.ref;refS=o.refS;noiseInfo=o.noiseInfo;L=null;setup();F=o.F.slice();spots=o.spots.slice();H_=(o.H).slice();hB=base;back=(o.B||back).slice();show($('strip')?.querySelector('[aria-pressed=true]')?.dataset.t||'light');queue()};
-$('ub').onclick=()=>{snap();const now_=cap();if(H_.length>1)undo0();else if(back.length){const b=back.pop();put({...b,H:b.H,B:back});say('Đã hoàn tác bước Áp dụng.')}else return;rdo.push(now_);$('rd').disabled=false};
-$('rd').onclick=()=>{if(!rdo.length)return;put(rdo.pop());$('rd').disabled=!rdo.length;$('ub').disabled=H_.length<2&&!back.length};
+$('ub').onclick=()=>{snap();const now_=cap();if(H_.length>1)undo0();else if(back.length){const b=back.pop();put({...b,H:b.H,B:back});say('Đã hoàn tác bước Áp dụng.')}else return;rdo.push(now_);$('redo').disabled=false};
+$('redo').onclick=()=>{if(!rdo.length)return;put(rdo.pop());$('redo').disabled=!rdo.length;$('ub').disabled=H_.length<2&&!back.length};
 function split(){say('Đang cắt trang…');setTimeout(async()=>{try{const a=grab(1e9),n=base.slices,w=a.width/n|0,png=$('fmt').value==='png',files=[];
  for(let i=0;i<n;i++){const t=mk(w,a.height);t.getContext('2d').drawImage(a,-i*w,0);const b=await new Promise(r=>t.toBlob(r,png?'image/png':'image/jpeg',.95));files.push(new File([b],`trang-${i+1}.${png?'png':'jpg'}`,{type:b.type}))}
  if(navigator.maxTouchPoints&&navigator.canShare?.({files}))try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}
@@ -284,7 +284,7 @@ const reset0=$('reset').onclick;
 /* xoá sạch mọi thứ Xưởng đang giữ, để lần mở sau lấy lại ảnh gốc */
 function resetStudio(){st.querySelectorAll('.o input,.o select').forEach(e=>{if(e.type==='file')e.value='';else if(e.type==='checkbox')e.checked=e.defaultChecked;else if(e.tagName==='SELECT')e.selectedIndex=Math.max(0,[...e.options].findIndex(o=>o.defaultSelected));else e.value=e.defaultValue});
  hist=[];redo=[];vu=[];vr=[];photos=[];pv=origC=sImg=sLut=opened=second=bgImg=fc=am=dm=sm=pre=pos=mask=paint=fx=null;sig='';own=dirty=fr=false;pages=1;off=[0,0];sp=[.12,.08]}
-$('reset').onclick=()=>{resetStudio();rdo=[];$('rd').disabled=true;if(vid||!first||base===first)return reset0();snap();
+$('reset').onclick=()=>{resetStudio();rdo=[];$('redo').disabled=true;if(vid||!first||base===first)return reset0();snap();
  back.push({out:first,base,P:{...P},G:{...G},F:F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();base=first;fresh();say('Đã về ảnh gốc ban đầu. Bấm ← để lấy lại.')};
 /* ảnh đã tách nền: xuất PNG giữ nền trong suốt */
 const exp=$('save').onclick;

@@ -12,7 +12,7 @@ el(`<style>#flt{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#1
 .fh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.fk,.fa{display:flex;gap:8px}.fk input,.fa button{flex:1;min-width:0}
 #fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:74px;align-items:center;font-size:13px}
 #flt #fl button{flex:0 0 94px;height:74px;padding:13px 5px;border-radius:10px;font-size:11.5px;line-height:1.25;overflow:hidden;background:repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px 4px/calc(100% - 8px) 4px no-repeat,repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px calc(100% - 4px)/calc(100% - 8px) 4px no-repeat,linear-gradient(160deg,#37270a,#120c03)}
-#flt #fl button[aria-pressed=true]{border:2px solid #ffe29a;color:#ffe29a}body:has(#flt:not([hidden])) #msg{bottom:calc(220px + env(safe-area-inset-bottom))}</style>`,document.head);
+#flt #fl button[aria-pressed=true]{border:2px solid #ffe29a;color:#ffe29a}body:has(#flt:not([hidden])) #work{visibility:hidden}body:has(#flt:not([hidden])) #msg{bottom:calc(220px + env(safe-area-inset-bottom))}</style>`,document.head);
 const store_=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
 const dev=()=>store_('wc_dev')||store_('wc_dev',crypto.randomUUID());
 const got={};let pick_='',busy_=0;
@@ -23,8 +23,11 @@ async function open_(code){if(!sb)return say('Cần có mạng để mở bộ l
   if(!got[f.name]){say('Đang tải bộ lọc…');const x=await sb.rpc('get_filter',{p_device:id,p_name:f.name});if(x.error||!x.data)return say('Không tải được bộ lọc, thử lại.');got[f.name]=x.data}
   if(me!==busy_)return;snap();unpack(got[f.name]);show(tab);pick_=f.name;for(const o of l.children)o.setAttribute('aria-pressed',o===b);say('Đã áp '+f.name+'.')}}
  if(!r.data.length)l.textContent='Chưa có bộ lọc nào.';l.scrollLeft=at}
-const openF=()=>{F.hidden=false;F.querySelector('.fa').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
+const openF=()=>{if(tab==='geo')show('light');F.hidden=false;F.querySelector('.fa').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
 hb('Bộ lọc',openF);
+/* chọn công cụ khác, đổi trang hay đổi ảnh thì đóng bảng Bộ lọc */
+addEventListener('click',e=>{if(e.target.closest('#strip button:not(#sfl),nav button,#zback,#zsave,#fold'))F.hidden=true},true);
+for(const id of['fs','fvid'])$(id).addEventListener('change',()=>F.hidden=true);
 new MutationObserver(()=>{const t=$('strip');if(document.body.dataset.m!=='fix'||$('sfl'))return;const b=document.createElement('button');b.id='sfl';
  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="15" r="5.5"/></svg><span>Bộ lọc</span>';
  b.onclick=e=>{e.stopPropagation();openF()};t.prepend(b)}).observe($('strip'),{childList:true});
