@@ -19,8 +19,12 @@ async function showLib(){$('libnote').textContent='Đang tải…';$('grid').inn
   for(const[n,fn]of[['Tải về',async()=>save(it.name,await lib().get(it.key))],['Xoá',async()=>{if(sureKey!==it.key){sureKey=it.key;return say('Bấm Xoá lần nữa để xác nhận.')}await lib().remove(it.key);say('Đã xoá.');showLib()}]]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>fn().catch(e=>say('Lỗi: '+e.message));f.append(b)}
   $('grid').append(f)}}catch(e){$('libnote').textContent='Không tải được thư viện: '+e.message}}
 const _save=save;save=async(n,b)=>{if(toLib&&/\.(jpg|png)$/.test(n)){toLib=false;try{await lib().add(n,b);say('Đã cất vào thư viện.')}catch(e){say('Chưa cất được: '+e.message)}return}
- if(navigator.maxTouchPoints&&navigator.canShare){const f=new File([b],n,{type:b.type});if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return say('Đã lưu/chia sẻ.')}catch(e){if(e.name==='AbortError')return}}
+ if(ios&&navigator.canShare){const f=new File([b],n,{type:b.type});if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return say('Đã xong.')}catch(e){if(e.name==='AbortError')return;
+  /* xử lý lâu thì iPhone đòi một lần chạm mới: hiện nút lưu */return askSave(f)}}
  return _save(n,b)};
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function askSave(f){$('svs')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="svs" style="position:fixed;inset:0;z-index:1100;background:#000c;display:flex;align-items:flex-end"><div style="width:100%;background:#120d06;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;color:#f6ead0;text-align:center"><b>${f.type.startsWith('video')?'Video':'Ảnh'} đã sẵn sàng · ${(f.size/1048576).toFixed(1)} MB</b><button id="svgo" class="go" style="min-height:52px">Lưu vào máy</button><small>Chọn “${f.type.startsWith('video')?'Lưu video':'Lưu hình ảnh'}” để vào mục Ảnh</small><button id="svx" style="min-height:44px">Đóng</button></div></div>`);
+ $('svx').onclick=()=>$('svs').remove();$('svgo').onclick=()=>navigator.share({files:[f]}).then(()=>$('svs')?.remove()).catch(e=>{if(e.name!=='AbortError'){_save(f.name,f);$('svs')?.remove()}})}
 $('tolib').onclick=()=>{toLib=true;$('save').onclick()};$('save').addEventListener('click',()=>toLib=false);
 /* công thức đồng bộ: mỗi công thức một dòng, xoá được ghi nhận (data=null) */
 const _store=store,J=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -43,7 +47,7 @@ const queueSync=done=>syncQ=syncQ.then(sync).then(()=>{pushOk=!Object.keys(pend)
 store=async o=>{const before=load();if(owner()){for(const n of new Set([...Object.keys(before),...Object.keys(o)]))if(before[n]!==o[n])pend[n]=Date.now()+Math.random();keep()}
  const r=await _store(o);if(user){const p=queueSync('Đã đồng bộ công thức.');if(!r){await p;return pushOk}}return r};
 addEventListener('online',()=>user&&queueSync());
-$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 16</p>');
+$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 17</p>');
 async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
  if(!u){if(was&&!Object.keys(pend).length){await _store({});ver={};keep()}return list()}

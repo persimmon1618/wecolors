@@ -265,8 +265,12 @@ function split(){say('Đang cắt trang…');setTimeout(async()=>{try{const a=gr
 let first=null,opened=null;
 setTimeout(()=>document.fonts.load('italic 500 19px "Cormorant Garamond"','Ảnh gốc'),1500);
 const ov=mk(1,1);ov.id='ov';ov.style.cssText='position:fixed;z-index:1001;object-fit:contain;background:#080603;pointer-events:none';
-function peek(on,host){const main=!host||host===$('box'),im=vid?(main?frame(vid):null):!main&&opened||first||base;if(!on||!im){ov.remove();return false}
- const r=(host||$('box')).getBoundingClientRect(),n=Math.min(1,2000/Math.max(im.width,im.height));ov.width=im.width*n|0;ov.height=im.height*n|0;const g=ov.getContext('2d');g.drawImage(im,0,0,ov.width,ov.height);
+function peek(on,host){const main=!host||host===$('box'),t=main?$('v'):c;let im=vid?(main?frame(vid):null):!main&&opened||first||base;if(!on||!im){ov.remove();return false}
+ /* cùng cắt, xoay như ảnh đang chỉnh */
+ if(!vid&&im!==opened){const keep=base;base=im;try{im=geometry()}finally{base=keep}}
+ const r=t.getBoundingClientRect(),h=t.parentElement.getBoundingClientRect(),same=Math.abs(im.width/im.height-t.width/t.height)<.01,n=Math.min(t.width/im.width,t.height/im.height);
+ ov.width=same?t.width:Math.round(im.width*n);ov.height=same?t.height:Math.round(im.height*n);const g=ov.getContext('2d');g.drawImage(shrink(im,ov.width,ov.height,'#fff'),0,0);
+ ov.style.clipPath=`inset(${Math.max(0,h.top-r.top)}px ${Math.max(0,r.right-h.right)}px ${Math.max(0,r.bottom-h.bottom)}px ${Math.max(0,h.left-r.left)}px)`;
  /* cỡ chữ cố định theo màn hình, không phụ thuộc cỡ ảnh */
  const k=1/(Math.min(r.width/ov.width,r.height/ov.height)||1),f=19*k;g.font=`italic 500 ${f}px "Cormorant Garamond",Georgia,serif`;g.letterSpacing=`${.6*k}px`;g.shadowColor='#000c';g.shadowBlur=6*k;g.shadowOffsetY=k;g.fillStyle='#fff8e8';g.fillText('Ảnh gốc',14*k,26*k);
  Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ov);return true}

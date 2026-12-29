@@ -42,7 +42,7 @@ body.zoom.vid #v{max-height:calc(100dvh - 180px)}body.zoom.vid #box{height:calc(
 <div id="book"><div class="row"><input id="rn" placeholder="Tên công thức"><button id="rs" class="go">Lưu công thức</button></div><div class="row"><select id="rl"></select><button id="ra" class="">Áp dụng</button><button id="rd" class="">Xoá</button><button id="rx" class="">Xuất</button><label class="btn file">Nhập<input type="file" id="ri" accept=".json"></label></div><div class="row"><label class="btn file">Xử lý nhiều ảnh<input type="file" id="bf" accept="image/*" multiple></label><label><input type="checkbox" id="each"> Khớp riêng từng ảnh</label></div></div>
 <div id="an"><p id="sc"></p><canvas id="hg" width="320" height="120" style="width:100%;border:1px solid #555;border-radius:14px"></canvas><small>Trái tối nhất → phải sáng nhất. Xanh: ảnh đang chỉnh, cam: ảnh mẫu. Chạm vào ảnh để lấy mã màu.</small><div id="pl"></div></div>
 <div id="beauty"><div class="row" id="btools"></div><small>Chọn công cụ rồi chạm vào vết cần sửa. Phóng to để chấm chính xác.</small></div>
-<div id="sl"></div><div class="row"><select id="fmt"><option value="jpg">JPG 100%</option><option value="png">PNG</option></select><button id="save" class="go">Lưu ảnh</button><button id="tolib" class="">Cất thư viện</button><button id="lutb" class="">LUT</button><a id="vdl" hidden>Tải video đã chỉnh</a></div></div></div>
+<div id="sl"></div><div class="row"><select id="fmt"><option value="jpg">JPG 100%</option><option value="png">PNG</option></select><select id="vres" aria-label="Cỡ video xuất"><option value="1920">Video: Full HD (ổn định)</option><option value="3840">Video: cỡ gốc, tới 4K</option></select><button id="save" class="go">Lưu ảnh</button><button id="tolib" class="">Cất thư viện</button><button id="lutb" class="">LUT</button><a id="vdl" hidden>Tải video đã chỉnh</a></div></div></div>
 <section id="libview" class="page" hidden><h2>Thư viện của tôi</h2><p id="libnote"></p><div id="grid"></div></section>
 <section id="accview" class="page" hidden><h2>Tài khoản</h2><p id="accnote"></p>
 <div id="signin"><p><input id="em" type="email" placeholder="Email" autocomplete="email"></p><p><input id="pw" type="password" placeholder="Mật khẩu (từ 8 ký tự)" autocomplete="current-password"></p><div class="row"><button id="in" class="go">Đăng nhập</button><button id="up" class="">Đăng ký</button><button id="forgot" class="">Quên mật khẩu</button></div></div>
@@ -460,7 +460,7 @@ $('v').onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.poi
  if(last){const p=pos(e);brush(...p,p[0]-last[0],p[1]-last[1]);last=p;queue()}else if(!pinch&&Z>1){TX+=e.clientX-o[0];TY+=e.clientY-o[1];view()}};
 $('v').onpointerup=$('v').onpointercancel=e=>{pts.delete(e.pointerId);last=null;if(!pts.size)pinch=null};
 let dl=null;async function save(name,data){try{if(dl)await dl.save({filename:name,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click()}say('Đã gửi file để lưu.')}catch(e){say('Chưa lưu được ('+(e.code||e.message)+').')}}
-$('save').onclick=()=>{if(vid)return exportVideo();say('Đang xuất ảnh cỡ gốc, vui lòng chờ…');setTimeout(()=>{try{const[c,x]=full(1e9),im=x.getImageData(0,0,c.width,c.height);if(!im.data[3])throw 0;L=L||lutNow();x.putImageData(process(im),0,0);
+$('save').onclick=()=>{if(vid)return exportVideo();say('Đang xuất ảnh cỡ gốc, vui lòng chờ…');setTimeout(()=>{const get=max=>{const[c,x]=full(max),im=x.getImageData(0,0,c.width,c.height);if(!im.data[3])throw 0;return[c,x,im]};try{let r;try{r=get(1e9)}catch(e){/* iPhone giới hạn khoảng 16,7 triệu điểm ảnh */r=get(Math.floor(Math.max(img.width,img.height)*Math.min(1,Math.sqrt(16.7e6/(img.width*img.height)))))}const[c,x,im]=r;L=L||lutNow();x.putImageData(process(im),0,0);
  const png=$('fmt').value==='png';c.toBlob(b=>b?save('anh-da-chinh.'+(png?'png':'jpg'),b):say('Máy không đủ bộ nhớ để xuất cỡ này.'),png?'image/png':'image/jpeg',1)}catch(e){say('Máy không đủ bộ nhớ để xuất cỡ gốc. Hãy thử trên máy tính.')}},50)};
 /* video: xem, chỉnh và xuất dùng chung một bộ xử lý WebGL */
 let vid=null,vFile,vBase,vP,vBusy=false,idL;
@@ -509,13 +509,17 @@ $('vseek').oninput=e=>{if(vid)vid.currentTime=+e.target.value};
 $('vmute').onclick=()=>{if(vid){vid.muted=!vid.muted;vicon('vmute',vid.muted?'off':'on')}};
 async function exportVideo(){if(vBusy)return;vBusy=true;vid.pause();$('vdl').hidden=true;const ac=new AudioContext(),lut=L||lutNow();
  try{const v=makeVideo(vFile);await once(v,'loadedmetadata');
-  const k=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,r=renderer(W,H);
+  const cap=+$('vres').value,k=Math.min(1,cap/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,r=renderer(W,H);
   const stream=r.c.captureStream(30),dst=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:Math.min(16e6,W*H*8)}),parts=[];
+  const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:Math.min(cap>1920?45e6:16e6,W*H*8)}),parts=[];
   rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
   const loop=()=>{if(v.ended)return;r.draw(v,lut);say('Đang xuất video… '+Math.round(v.currentTime/(v.duration||1)*100)+'% (giữ màn hình mở)');requestAnimationFrame(loop)};
   await ac.resume();const end=new Promise(ok=>v.onended=ok),stop=new Promise(ok=>rec.onstop=ok);await v.play();r.draw(v,lut);rec.start(1000);loop();await end;rec.stop();await stop;
-  const a=$('vdl');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='wecolors.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false;say('Xong. Bấm "Tải video đã chỉnh".')}
+  const a=$('vdl');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='wecolors.'+(type.includes('mp4')?'mp4':'webm');const out=new Blob(parts,{type});
+  /* máy không nén kịp có thể ra tệp chỉ có tiếng: không lưu tệp hỏng */
+  const probe=document.createElement('video');probe.muted=true;probe.src=URL.createObjectURL(out);const got=await once(probe,'loadedmetadata').then(()=>probe.videoWidth,()=>0);URL.revokeObjectURL(probe.src);
+  if(!got){say('Máy không xuất kịp cỡ này (tệp bị mất hình). Hãy chọn Full HD.');return}
+  a.hidden=false;say(`Xong: video ${W}×${H}.`);await save(a.download,out)}
  catch(x){say('Lỗi video: '+x.message)}finally{ac.close();vBusy=false}}
 $('lutb').onclick=()=>{L=L||lutNow();if(!L)return say('Chưa có chỉnh màu nào để lưu.');save('wecolors.cube.txt',new Blob([cube(L.map(v=>v),1)],{type:'text/plain'}))};
 function curve(x){const y=i=>clamp(i/4+P['c'+i]/200),i=Math.min(3,x*4|0),t=x*4-i,b=y(i),c=y(i+1),a=i?y(i-1):2*b-c,d=i<3?y(i+2):2*c-b;
@@ -624,4 +628,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=11"></script><script src="tools.js?v=13"></script><script src="ui.js?v=7"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=4"></script><script src="multi.js?v=3"></script><script src="fast.js?v=1"></script><script src="focus.js?v=4"></script></body></html>
+<script src="cloud.js?v=12"></script><script src="tools.js?v=14"></script><script src="ui.js?v=7"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=4"></script><script src="multi.js?v=3"></script><script src="fast.js?v=1"></script><script src="focus.js?v=5"></script></body></html>

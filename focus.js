@@ -9,12 +9,21 @@ body.zf .top>.row:not(#vbar){gap:8px!important;margin:6px 8px}
 body.zf .top>.row:not(#vbar)>*{min-height:44px;min-width:44px;padding:6px 8px;font-size:14px}
 body.zf .top>.row>.file:not(#pickl){display:none!important}
 .top>.row>#pickl,.top>.row>#zback,.top>.row>#zsave{display:none}body.zf .top>.row>#pickl{display:flex}
-#vq{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
-#v[hidden]~#vq{display:none}
-#vq button{pointer-events:auto;min-width:76px;min-height:44px;border-radius:22px;background:#0c0803cc;border:1px solid #f2c14e88;color:#f6ead0;font-size:14px;touch-action:manipulation}
-#vq #rt{margin-left:auto}
-#vq button.on,#vq button[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526);color:#1a1202}
-#vq #orig.on{position:relative;z-index:1002}
+#vq{position:sticky;top:0;z-index:6;order:-2;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#100c06;padding:4px 0}
+body #work>#vq#vq#vq#vq{display:grid!important}
+#vq>div{display:flex;gap:8px}#vq>div:last-child{justify-content:flex-end}
+#vq>div button{min-width:64px;min-height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;background:#171006;border:1px solid #f2c14e55;color:#f6ead0;touch-action:manipulation}
+#vq>div button[hidden],body:not(.zf) #zopt{display:none}
+#vq svg{width:18px;height:18px}
+body #vq #fold{order:0;position:static;width:56px;height:40px;background:none;font-size:0}
+body.zf:not(.mini) #work{flex:0 0 42dvh!important;height:42dvh;max-height:42dvh!important}
+body:not(.vid) #vres,body.vid :is(#fmt,#tolib){display:none}
+#zst main+.r{flex:none;height:calc(42dvh - 64px - env(safe-area-inset-bottom));overflow-y:auto;align-content:flex-start}
+#zst .top2{min-height:52px;box-sizing:border-box;align-items:center;padding:4px 8px}
+#zfont{position:absolute;inset:auto 0 0 0;max-height:60%;overflow-y:auto;z-index:8;background:#120d06;border-radius:22px 22px 0 0;border-top:1px solid #f2c14e55;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+#zfont[hidden]{display:none}
+#zst #zfont button{min-height:48px;font-size:19px;border-radius:14px;white-space:nowrap;overflow:hidden}
+#zst #ztf{display:none}
 #ref label:has(>.cp),#ref label:has(>#keep){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #f2c14e44;border-radius:18px}
 #ref input[type=checkbox]{width:18px;height:18px;margin:0}
 #vbar{gap:10px!important;margin:6px 10px!important;padding:4px 6px;background:#171006;border-radius:28px}
@@ -23,8 +32,8 @@ body.zf .top>.row>.file:not(#pickl){display:none!important}
 #vbar button svg{width:22px;height:22px}
 #vbar small{flex:none;background:none!important;border:0!important;color:#c9b481;font-size:12px;font-variant-numeric:tabular-nums}
 #vbar input{accent-color:#f2c14e;min-width:0}
-#vq button:not(.on):not([aria-pressed=true]){background:#0c0803cc!important;color:#f6ead0!important}
-#vq button[aria-pressed=true],#vq button.on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
+#vq>div button:not(.on):not([aria-pressed=true]){background:#171006!important;color:#f6ead0!important}
+#vq>div button[aria-pressed=true],#vq>div button.on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
 body.zf #cu{width:auto!important;height:min(200px,calc(38dvh - 155px));aspect-ratio:1}
 #zst .top2>*,#zst .top2 button{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
 #zst #zcm.on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
@@ -82,7 +91,13 @@ $('zback').onclick=()=>go('home');
 $('zback').insertAdjacentHTML('afterend','<label class="btn file" id="pickl">Đổi ảnh<input type="file" id="fpick" accept="image/*,video/*"></label>');
 /* một nút đổi cho cả ảnh và video: chuyển tệp vào đúng bộ xử lý */
 $('fpick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const isVid=f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name);$(isVid?'fvid':'fs').onchange({target:{files:[f],value:''}})};
-$('box').insertAdjacentHTML('beforeend','<div id="vq"></div>');$('vq').append($('orig'),$('rt'));$('zsave').onclick=()=>$('n_save').click();
+$('work').insertAdjacentHTML('afterbegin','<div id="vq"><div></div><div></div></div>');
+const vq=$('vq'),sv='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+vq.firstChild.append($('orig'));$('orig').innerHTML=`<svg ${sv}><path d="M4 5h16v14H4zM12 3v18"/></svg><span>Gốc</span>`;
+vq.insertBefore($('fold'),vq.lastChild);vq.lastChild.append($('rt'));
+vq.lastChild.insertAdjacentHTML('beforeend',`<button id="zopt" aria-label="Tuỳ chọn xuất"><svg ${sv}><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>`);
+$('zopt').onclick=()=>$('n_save').click();
+try{$('vres').value=localStorage.getItem('wc_vres')||'1920'}catch(e){}$('vres').onchange=e=>{try{localStorage.setItem('wc_vres',e.target.value)}catch(x){}};$('zsave').onclick=()=>$('save').click();
 sl.insertAdjacentHTML('beforebegin','<div id="pc"></div>');
 const pc=$('pc'),last={};
 const labels=()=>[...sl.children];
@@ -103,6 +118,13 @@ function sync(){const on=body.dataset.v==='edit'&&body.dataset.m!=='save'&&!work
 new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-v','data-m']});
 new MutationObserver(sync).observe(work,{attributes:true,attributeFilter:['hidden']});
 build();sync();
+const tf=$('ztf');tf.insertAdjacentHTML('afterend','<button id="zfb" aria-haspopup="true"></button>');
+$('zst').insertAdjacentHTML('beforeend','<div id="zfont" hidden></div>');
+const fb=$('zfb'),fl=$('zfont'),fam=f=>`"${f}",sans-serif`,shown=()=>{fb.textContent=tf.value+' ▾';fb.style.fontFamily=fam(tf.value)};
+for(const o of tf.options){const b=document.createElement('button');b.textContent=o.value;b.style.fontFamily=fam(o.value);
+ b.onclick=()=>{tf.value=o.value;for(const e of['input','change'])tf.dispatchEvent(new Event(e,{bubbles:true}));shown();fl.hidden=true};fl.append(b)}
+fb.onclick=()=>{fl.hidden=!fl.hidden;[...fl.children].forEach(b=>b.classList.toggle('on',b.textContent===tf.value))};
+$('zst').addEventListener('click',e=>{if(!e.target.closest('#zfont,#zfb'))fl.hidden=true});shown();
 /* 2. Xưởng dùng chung giao diện và đủ thanh công cụ như màn chính */
 const st=$('zst'),bar=document.createElement('div');bar.id='zstrip';st.append(bar);
 const studioKey=b=>b.dataset.t&&st.querySelector(`[data-k=${b.dataset.t}]`);
