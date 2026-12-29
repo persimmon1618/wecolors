@@ -16,9 +16,9 @@ body #work>#vq#vq#vq#vq{display:grid!important}
 #vq>div button[hidden],body:not(.zf) #zopt{display:none}
 #vq svg{width:18px;height:18px}
 body #vq #fold{order:0;position:static;width:56px;height:40px;background:none;font-size:0}
-body.zf:not(.mini) #work{flex:0 0 42dvh!important;height:42dvh;max-height:42dvh!important}
+body.zf:not(.mini) #work{flex:0 0 auto!important;height:auto;min-height:250px;max-height:42dvh!important}
 body:not(.vid) #vres,body.vid :is(#fmt,#tolib){display:none}
-#zst main+.r{flex:none;height:calc(42dvh - 64px - env(safe-area-inset-bottom));overflow-y:auto;align-content:flex-start}
+#zst main+.r{flex:none;min-height:150px;max-height:calc(42dvh - 64px - env(safe-area-inset-bottom));overflow-y:auto;align-content:flex-start}
 #zst .top2{min-height:52px;box-sizing:border-box;align-items:center;padding:4px 8px}
 #zfont{position:absolute;inset:auto 0 0 0;max-height:60%;overflow-y:auto;z-index:8;background:#120d06;border-radius:22px 22px 0 0;border-top:1px solid #f2c14e55;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
 #zfont[hidden]{display:none}
@@ -93,7 +93,7 @@ $('zback').insertAdjacentHTML('afterend','<label class="btn file" id="pickl">Đ�
 $('fpick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const isVid=f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name);$(isVid?'fvid':'fs').onchange({target:{files:[f],value:''}})};
 $('work').insertAdjacentHTML('afterbegin','<div id="vq"><div></div><div></div></div>');
 const vq=$('vq'),sv='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-vq.firstChild.append($('orig'));$('orig').innerHTML=`<svg ${sv}><path d="M4 5h16v14H4zM12 3v18"/></svg><span>Gốc</span>`;
+$('pickl').after($('orig'));$('orig').innerHTML=`<svg ${sv}><path d="M4 5h16v14H4zM12 3v18"/></svg><span>Gốc</span>`;
 vq.insertBefore($('fold'),vq.lastChild);vq.lastChild.append($('rt'));
 vq.lastChild.insertAdjacentHTML('beforeend',`<button id="zopt" aria-label="Tuỳ chọn xuất"><svg ${sv}><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>`);
 $('zopt').onclick=()=>$('n_save').click();
@@ -125,6 +125,25 @@ for(const o of tf.options){const b=document.createElement('button');b.textConten
  b.onclick=()=>{tf.value=o.value;for(const e of['input','change'])tf.dispatchEvent(new Event(e,{bubbles:true}));shown();fl.hidden=true};fl.append(b)}
 fb.onclick=()=>{fl.hidden=!fl.hidden;[...fl.children].forEach(b=>b.classList.toggle('on',b.textContent===tf.value))};
 $('zst').addEventListener('click',e=>{if(!e.target.closest('#zfont,#zfb'))fl.hidden=true});shown();
+/* gộp: nút Gốc ở thanh trên, thanh công cụ sát đáy, chữ dễ đọc */
+document.head.insertAdjacentHTML('beforeend',`<style>
+body:not(.zf) #orig{display:none!important}
+html body.zf .top>.row:not(#vbar){gap:5px!important}
+html body.zf .top>.row:not(#vbar)>*{min-width:40px;min-height:46px;padding:4px 5px}
+html body.zf .top>.row>#orig{display:flex;flex:0 0 46px;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0 3px;font-size:12px;border:1.5px solid #f2c14e!important;color:#ffe29a!important;border-radius:16px;touch-action:none}
+html body.zf #orig svg{width:18px;height:18px}
+html body.zf #vq{padding:2px 0}html body.zf #vq>div button{min-height:34px}html body.zf #vq #fold{height:30px}
+html body.zf #strip{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 14px))}
+html body.zf #strip button{font-size:12.5px;padding:7px 5px}
+html body.zf #hsl>*{font-size:15.5px;padding:8px 15px;min-height:40px}
+html body.zf #pc button{font-size:15.5px;padding:8px 14px;min-height:38px}
+html body.zf #sl label{font-size:16px}
+html body.zf :is(#geo,#tools,#btools,#curve,#book,#an) :is(button,select,label){font-size:15px}
+html body.zf #ref :is(button,select,label,.btn),html body.zf[data-m=copy] #sl label{font-size:14.5px}
+html body.zf #film .fg button{font-size:14.5px;padding:8px 14px}html body.zf #film .ft button{font-size:12.5px}html body.zf #film .fo{font-size:15px}
+#zst .r :is(button,select,label){font-size:15px}
+</style>`);
+new ResizeObserver(()=>{if(src)view()}).observe($('box'));
 /* 2. Xưởng dùng chung giao diện và đủ thanh công cụ như màn chính */
 const st=$('zst'),bar=document.createElement('div');bar.id='zstrip';st.append(bar);
 const studioKey=b=>b.dataset.t&&st.querySelector(`[data-k=${b.dataset.t}]`);
