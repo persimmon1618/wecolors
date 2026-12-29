@@ -179,4 +179,6 @@ html body.zf .top>.row:not(#vbar){box-sizing:border-box;height:54px;margin-top:0
 html body #zst .top2{box-sizing:border-box;flex:none;height:54px;min-height:54px;padding:4px 8px;flex-wrap:nowrap}
 html body #zst main+.r{box-sizing:border-box;height:calc(var(--zh) - var(--zbar));min-height:calc(var(--zh) - var(--zbar));max-height:calc(var(--zh) - var(--zbar));align-content:flex-start;scrollbar-width:none}
 html body.zf #film .fg{padding:4px 8px}html body.zf #film .fo{padding:0 12px;min-height:30px;font-size:13.5px}html body.zf #film .fo>span{width:70px;white-space:nowrap}html body.zf #film .fo input{height:28px;margin:0}
+/* xem ảnh gốc bằng cách giữ tay trên ảnh, bỏ nút ở thanh trên */
+html body #orig{display:none!important}
 </style>`);

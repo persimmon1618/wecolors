@@ -95,12 +95,18 @@ const GROUPS=Object.keys(SET).filter(g=>g!=='Kodak');GROUPS.splice(GROUPS.indexO
 /* cuộn ngang chỉ khi nút đang bị che, không đụng tới vị trí người dùng đang xem */
 const reveal=(row,el)=>{if(!el)return;const a=row.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.left||b.right>a.right)row.scrollLeft+=b.left-a.left-(a.width-b.width)/2};
 let thumbs=new Map(),thumbsOf=null;
+/* bảng 17 mức đủ cho ô nhỏ: tính màu ít hơn số điểm ảnh, nên ô 192 điểm vẫn dựng nhanh */
+function thumbColor(d,p){const M=17,q=(M-1)/255,T=new Float32Array(M*M*M*3);let k=0;
+ for(let b=0;b<M;b++)for(let g=0;g<M;g++)for(let r=0;r<M;r++){const o=film([r/(M-1),g/(M-1),b/(M-1)],p);for(let c=0;c<3;c++)T[k++]=o[c]*255}
+ const dr=3,dg=M*3,db=M*M*3;
+ for(let i=0;i<d.length;i+=4){const x=d[i]*q,y=d[i+1]*q,z=d[i+2]*q,r=Math.min(M-2,x|0),g=Math.min(M-2,y|0),b=Math.min(M-2,z|0),u=x-r,v=y-g,w=z-b,o=r*dr+g*dg+b*db;
+  for(let c=0;c<3;c++){const j=o+c,a0=T[j]+(T[j+dr]-T[j])*u,a1=T[j+dg]+(T[j+dg+dr]-T[j+dg])*u,a2=T[j+db]+(T[j+db+dr]-T[j+db])*u,a3=T[j+db+dg]+(T[j+db+dg+dr]-T[j+db+dg])*u,m=a0+(a1-a0)*v;d[i+c]=m+(a2+(a3-a2)*v-m)*w}}}
 function paintThumb(c,sm,id){if(thumbsOf!==src){thumbsOf=src;thumbs=new Map()}
- let im=thumbs.get(id);if(!im){im=new ImageData(sm.data.slice(),sm.width,sm.height);const d=im.data;if(id)for(let i=0;i<d.length;i+=4){const o=film([d[i]/255,d[i+1]/255,d[i+2]/255],MAP[id]);for(let k=0;k<3;k++)d[i+k]=o[k]*255}thumbs.set(id,im)}
+ let im=thumbs.get(id);if(!im){im=new ImageData(sm.data.slice(),sm.width,sm.height);if(id)thumbColor(im.data,MAP[id]);thumbs.set(id,im)}
  c.getContext('2d').putImageData(im,0,0)}
 function picker(box,state,thumb){
  let group=state.id?state.id.split('/')[0]:'Fujifilm',turn=0;
- box.innerHTML='<div class="fg"></div><div class="ft"></div><div class="fo"><span>Cường độ</span><input type="range" data-k="fweak" min="0" max="100"></div><div class="fo"><span>Hạt phim</span><input type="range" data-k="fgr" min="0" max="100"></div>';
+ box.innerHTML='<div class="fg"></div><div class="ft"></div><div class="fo"><span>Cường độ</span><input type="range" min="0" max="100"></div><div class="fo"><span>Hạt phim</span><input type="range" min="0" max="100"></div>';
  const[gs,ts,fo,gf]=box.children,r=fo.querySelector('input'),k=gf.querySelector('input');
  const btn=(to,fn)=>{const b=document.createElement('button');b.type='button';b.onclick=fn;to.append(b);return b};
  const mark=()=>{for(const b of gs.children)b.setAttribute('aria-pressed',b.textContent===group);
@@ -114,17 +120,58 @@ function picker(box,state,thumb){
   /* vẽ từng đợt ngắn để ngón tay vẫn bấm, vuốt được */
   let i=0;const step=()=>{if(my!==turn||!ts.isConnected)return;const t=performance.now();while(i<todo.length&&performance.now()-t<10){const[c,id]=todo[i++];paintThumb(c,sm,id)}if(i<todo.length)setTimeout(step,16)};setTimeout(step)};
  for(const g of GROUPS){const b=btn(gs,()=>{if(group===g)return;group=g;tiles();mark();reveal(gs,b)});b.textContent=g}
- r.oninput=()=>{state.str=+r.value;state.set()};k.oninput=()=>state.setGrain(+k.value);
+ r.oninput=()=>{state.str=+r.value;state.slide?state.slide('str'):state.set()};k.oninput=()=>state.setGrain(+k.value);
+ for(const[el,kind]of[[r,'str'],[k,'grain']]){el.addEventListener('pointerdown',()=>state.begin?.(kind));for(const n of['change','pointerup','pointercancel'])el.addEventListener(n,()=>state.end?.())}
  tiles();mark();reveal(gs,gs.querySelector('[aria-pressed=true]'));reveal(ts,ts.querySelector('[aria-pressed=true]'))}
 
 /* Xưởng sửa ảnh */
 TABS.film=['Giả lập',[]];GR[1][1].push('film');
 const panel=document.createElement('div');panel.id='film';panel.hidden=true;$('sl').before(panel);
 const edit={get id(){return P.film||''},set id(v){v?P.film=v:delete P.film},get str(){return 100-(P.fweak||0)},set str(v){P.fweak=100-v},
- get grain(){return P.fgr},setGrain(v){P.fgr=v;queue()},pick(){delete P.fgr},
+ get grain(){return P.fgr},setGrain(v){P.fgr=v;slide('grain')},begin:k=>prepare(k),slide:k=>slide(k),end(){finish()},pick(){delete P.fgr},
  set(){L=null;queue()},choose(){apply()}};
+/* kéo thanh: dựng sẵn hai đầu (0 và 100) một lần, mỗi nấc chỉ pha hai ảnh */
+let last=null,two={},raf2=0;
+const stateKey=skip=>JSON.stringify(Object.entries(P).filter(([n,v])=>v&&n!==skip));
+const proc0=process;process=im=>{const out=proc0(im);if(im===src)last={out,key:stateKey(),ref:refLut,src};return out};
+const toCv=im=>{const c=cv(im.width,im.height);c.getContext('2d').putImageData(im,0,0);return c};
+/* hạt phim cố định theo vị trí nên tách ra, cộng vào được mà không phải dựng lại ảnh */
+function addGrain(im,amount){const out=new ImageData(im.data.slice(),im.width,im.height);if(!amount)return out;
+ const n=new Uint8ClampedArray(im.data.length).fill(128);grain(n,im.width,im.height,100,GS);const d=out.data,t=amount/100;for(let i=0;i<d.length;i+=4){const z=(n[i]-128)*t;d[i]+=z;d[i+1]+=z;d[i+2]+=z}return out}
+/* chỉ có giả lập, không chỉnh gì khác: đầu 0% chính là ảnh gốc */
+function onlyFilm(){const keep={film:P.film,fweak:P.fweak,fgr:P.fgr};delete P.film;delete P.fweak;delete P.fgr;const ok=neutral()&&!spots.length&&F.every(v=>!v)&&FXK.every(n=>['det','ang','grs','bpow','bsize'].includes(n)||!P[n]);Object.assign(P,keep);return ok}
+function prepare(kind){if(!src||vid||!P.film)return null;
+ const skip=kind==='str'?'fweak':'fgr',key=stateKey(skip),t=two[kind];
+ if(t&&t.key===key&&t.ref===refLut&&t.src===src)return t;
+ const now=()=>last&&last.src===src&&last.ref===refLut&&last.key===stateKey()?last.out:(L=lutNow(),process(src));
+ const keep={fweak:P.fweak,fgr:P.fgr},at=v=>{P.fweak=v;L=lutNow();return process(src)},l=L;let A,B;
+ try{
+  if(kind==='str'){const k0=1-(P.fweak||0)/100,g=filmGrain();
+   if(onlyFilm()){A=g?addGrain(src,g):src;
+    /* đang ở mức k0 thì suy ra mức 100 từ ảnh hiện có, khỏi dựng lại; mức quá thấp mới dựng */
+    if(!P.fweak)B=now();else if(k0>=.25){B=new ImageData(src.width,src.height);const c=now().data,a=A.data,o=B.data;for(let i=0;i<o.length;i++)o[i]=a[i]+(c[i]-a[i])/k0}else B=at(0)}
+   else{B=P.fweak?at(0):now();A=at(100)}}
+  else{A=addGrain(now(),-filmGrain());B=addGrain(A,100)}
+ }finally{Object.assign(P,keep);L=l}
+ return two[kind]={key,ref:refLut,src,A:toCv(A),B:toCv(B)}}
+/* lớp B nằm đè lên ảnh: kéo thanh chỉ đổi độ trong suốt, máy không phải vẽ lại ảnh */
+let over=null,moved=false;
+function lay(B){const v=$('v'),r=v.getBoundingClientRect(),h=$('box').getBoundingClientRect();
+ B.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:3;clip-path:inset(${Math.max(0,h.top-r.top)}px ${Math.max(0,r.right-h.right)}px ${Math.max(0,r.bottom-h.bottom)}px ${Math.max(0,h.left-r.left)}px)`;
+ document.body.append(B)}
+/* gộp hai lớp vào ảnh chính rồi gỡ lớp đè */
+function flush(){cancelAnimationFrame(raf2);if(!over)return;const g=$('v').getContext('2d');g.globalAlpha=+over.el.style.opacity;g.drawImage(over.el,0,0);g.globalAlpha=1;over.el.remove();over=null}
+const amount=kind=>kind==='str'?(100-(P.fweak||0))/100:filmGrain()/100;
+function slide(kind){run++;moved=true;if(kind==='str')L=null;
+ if(!src||vid||!P.film)return queue();
+ cancelAnimationFrame(raf2);raf2=requestAnimationFrame(()=>{const t=prepare(kind);if(!t)return;
+  if(over?.t!==t){over?.el.remove();$('v').getContext('2d').drawImage(t.A,0,0);lay(t.B);over={t,el:t.B}}
+  over.el.style.opacity=amount(kind)})}
+function finish(){if(!moved)return;moved=false;
+ /* nhấc tay trước khi khung hình cuối kịp vẽ: chỉnh đúng mức rồi mới gộp */
+ if(over)over.el.style.opacity=amount(over.t===two.str?'str':'grain');flush();apply(false)}
 const luts=new Map(),wait=ms=>new Promise(ok=>setTimeout(ok,ms));
-const lutKey=()=>JSON.stringify(Object.entries(P).filter(([n,v])=>v&&!FXK.includes(n)));
+const lutKey=()=>JSON.stringify(Object.entries(P).filter(([n,v])=>v&&n!=='fgr'&&!FXK.includes(n)));
 let run=0,half=null;
 /* giống hệt lutNow nhưng chia nhỏ, nhường máy giữa chừng; trả về undefined nếu đã bị huỷ */
 async function buildLut(stale){const base=refLut?.multi?null:refLut,s=P.str/100,out=new Float32Array(N*N*N*3);let k=0,t=performance.now();
@@ -134,18 +181,18 @@ async function buildLut(stale){const base=refLut?.multi?null:refLut,s=P.str/100,
  return out}
 function preview(lut){if(half?.of!==src){const a=cv(src.width,src.height),c=cv(src.width>>1,src.height>>1),x=c.getContext('2d',{willReadFrequently:true});a.getContext('2d').putImageData(src,0,0);x.drawImage(a,0,0,c.width,c.height);half={of:src,c,x,im:x.getImageData(0,0,c.width,c.height)}}
  const l=L;L=lut;try{half.x.putImageData(process(half.im),0,0)}finally{L=l}$('v').getContext('2d').drawImage(half.c,0,0,src.width,src.height)}
-async function apply(){const my=++run;L=null;if(!src||vid||!P.film)return queue();
+async function apply(quick=true){const my=++run;flush();moved=false;L=null;if(!src||vid||!P.film)return queue();
  const key=lutKey(),ref0=refLut,img0=src,stale=()=>my!==run||src!==img0||refLut!==ref0||lutKey()!==key||!!L;
  /* cho nút sáng lên trước rồi mới tính */
  await new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)));if(stale())return;
  const hit=luts.get(key),have=hit&&hit.ref===ref0?hit.lut:null;
- preview(have||window.lutFast());
+ if(quick)preview(have||window.lutFast());
  await wait(220);if(stale())return;
  const lut=have||await buildLut(stale);if(!lut||stale())return;
  luts.delete(key);luts.set(key,{ref:ref0,lut});if(luts.size>24)luts.delete(luts.keys().next().value);
  L=lut;queue()}
 window.useFilm=id=>{P.film=id;delete P.fweak;delete P.fgr;L=null;show('film');queue()};
-const thumb=()=>{if(!src)return;const a=cv(src.width,src.height),c=cv(64,64),x=c.getContext('2d',{willReadFrequently:true}),s=Math.min(src.width,src.height);a.getContext('2d').putImageData(src,0,0);x.drawImage(a,(src.width-s)/2,(src.height-s)/2,s,s,0,0,64,64);return x.getImageData(0,0,64,64)};
+const thumb=()=>{if(!src)return;const a=cv(src.width,src.height),s=Math.min(src.width,src.height),n=Math.min(s,Math.round(64*Math.min(3,devicePixelRatio||1))),c=cv(n,n),x=c.getContext('2d',{willReadFrequently:true});a.getContext('2d').putImageData(src,0,0);x.imageSmoothingQuality='high';x.drawImage(a,(src.width-s)/2,(src.height-s)/2,s,s,0,0,n,n);return x.getImageData(0,0,n,n)};
 const show0=show;show=t=>{show0(t);panel.hidden=t!=='film';if(t==='film')picker(panel,edit,thumb)};
 
 /* Camera trực tiếp */
