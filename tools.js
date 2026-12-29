@@ -265,19 +265,18 @@ function split(){say('Đang cắt trang…');setTimeout(async()=>{try{const a=gr
 let first=null,opened=null;
 setTimeout(()=>document.fonts.load('italic 500 19px "Cormorant Garamond"','Ảnh gốc'),1500);
 const ov=mk(1,1);ov.id='ov';ov.style.cssText='position:fixed;z-index:1001;object-fit:contain;background:#080603;pointer-events:none';
-function peek(on,host){const im=host&&host!==$('box')&&opened||first;if(!on||!im||(vid&&host!==c.parentElement)){ov.remove();return false}
+function peek(on,host){const main=!host||host===$('box'),im=vid?(main?frame(vid):null):!main&&opened||first||base;if(!on||!im){ov.remove();return false}
  const r=(host||$('box')).getBoundingClientRect(),n=Math.min(1,2000/Math.max(im.width,im.height));ov.width=im.width*n|0;ov.height=im.height*n|0;const g=ov.getContext('2d');g.drawImage(im,0,0,ov.width,ov.height);
  /* cỡ chữ cố định theo màn hình, không phụ thuộc cỡ ảnh */
  const k=1/(Math.min(r.width/ov.width,r.height/ov.height)||1),f=19*k;g.font=`italic 500 ${f}px "Cormorant Garamond",Georgia,serif`;g.letterSpacing=`${.6*k}px`;g.shadowColor='#000c';g.shadowBlur=6*k;g.shadowOffsetY=k;g.fillStyle='#fff8e8';g.fillText('Ảnh gốc',14*k,26*k);
  Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(ov);return true}
 window.peek=peek;
 const pick0=$('fs').onchange;$('fs').onchange=async e=>{const b=base;await pick0(e);if(base!==b){first=base;opened=null}};
-/* bấm nhanh: bật/tắt; giữ tay: xem tạm */
-function holdBtn(b,host){let t=0,lock=false;const down=b.onpointerdown,up=b.onpointerup,off=()=>{lock=false;peek(false);up&&up()};b.style.touchAction='none';
- b.onpointerdown=()=>{if(lock){t=0;return off()}t=Date.now();if(!peek(true,host()))down&&down()};
- b.onpointerup=()=>{if(!t)return;if(Date.now()-t<300&&ov.isConnected){lock=true;return}off()};
- b.onpointercancel=b.onpointerleave=()=>{if(!lock&&t)off()};
- document.addEventListener('pointerdown',e=>{if(lock&&!b.contains(e.target))off()},true)}
+/* xem ảnh gốc: chạm 1 lần để bật, chạm lần nữa (hoặc chạm chỗ khác) để tắt */
+function holdBtn(b,host){const set=on=>{if(on){if(vid&&host()!==c.parentElement)vid.pause();on=peek(true,host());if(!on)say('Chưa có ảnh gốc để xem.')}else peek(false);b.classList.toggle('on',on)};
+ b.onpointerdown=b.onpointerup=b.onpointercancel=b.onpointerleave=null;b.onclick=()=>set(!b.classList.contains('on'));
+ document.addEventListener('pointerdown',e=>{if(b.classList.contains('on')&&!b.contains(e.target))set(false)},true);
+ addEventListener('resize',()=>b.classList.contains('on')&&set(false))}
 holdBtn($('orig'),()=>$('box'));holdBtn(q('zcm'),()=>c.parentElement);
 /* Đặt lại: về ảnh ban đầu, bấm ← để lấy lại */
 const reset0=$('reset').onclick;

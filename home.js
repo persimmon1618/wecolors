@@ -23,7 +23,7 @@ body.tetbg .hh{background:url(bg-tet.jpg) center calc(-1*min(31vw,160px))/100% a
 #home .h2 .main{background:linear-gradient(135deg,#ffe29a,#e0a526);color:#1a1202}
 #home .main svg{color:#1a1202}
 .h4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}#home .h4 button{min-height:88px;border-radius:20px;font-size:12px}
-.h5{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:18.4%;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}#home .h5 button{background:none;border:0;font-size:11.5px;font-weight:400;min-height:66px}
+.h5{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:16.8%;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}#home .h5 button{background:none;border:0;font-size:11.5px;font-weight:400;min-height:66px}
 #cine h2{font:italic 700 22px "Playfair Display",Georgia,serif;color:#ffe29a;margin:18px 4px 8px}
 .reel{display:flex;gap:8px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory}
 #home .reel button{flex:0 0 122px;height:104px;scroll-snap-align:start;border-radius:12px;justify-content:center;font-size:13px;padding:14px 8px;

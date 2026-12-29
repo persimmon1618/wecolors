@@ -33,7 +33,7 @@ body.zoom header,body.zoom nav{display:none}body.zoom{padding-bottom:60px}body.z
 body.zoom .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;min-height:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}body.zoom .sheet>:not(#handle){display:none}.top .row{overflow-x:auto;justify-content:safe center}#vbar{flex-wrap:nowrap;align-items:center;margin:4px 12px}#vbar[hidden]{display:none}#vseek{flex:1;min-width:0}
 body.vid #grp button:nth-child(n+4),body.vid #fmt,body.vid #tolib,body.vid label:has(#bf),body.vid label:has(#each){display:none}
 body.zoom.vid #v{max-height:calc(100dvh - 180px)}body.zoom.vid #box{height:calc(100dvh - 170px)}</style></head><body><div id="edit"><div class="top"><header><span class="brand"><img src="icon-v2.png" alt=""><span>We<b>Colors</b></span></span><small id="who"></small></header>
-<div class="row"><label class="btn file">Chọn ảnh<input type="file" id="fs" accept="image/*" ></label><label class="btn file">Chọn video<input type="file" id="fvid" accept="video/*"></label><button id="orig" class="">Gốc</button><button id="ub" disabled aria-label="Hoàn tác">↶</button><button id="rt" hidden>Mẫu</button><button id="reset" class="">Đặt lại</button></div><div id="box"><canvas id="v" hidden></canvas><canvas id="rv" hidden></canvas></div><div id="vbar" class="row" hidden><button id="vplay">▶</button><input type="range" id="vseek" min="0" step="0.01" value="0"><small id="vt"></small><button id="vmute">🔇</button></div></div>
+<div class="row"><label class="btn file">Chọn ảnh<input type="file" id="fs" accept="image/*" ></label><label class="btn file">Chọn video<input type="file" id="fvid" accept="video/*"></label><button id="orig" class="">Gốc</button><button id="ub" disabled aria-label="Hoàn tác">↶</button><button id="rt" hidden>Mẫu</button><button id="reset" class="">Đặt lại</button></div><div id="box"><canvas id="v" hidden></canvas><canvas id="rv" hidden></canvas></div><div id="vbar" class="row" hidden><button id="vplay" aria-label="Phát / dừng"></button><input type="range" id="vseek" min="0" step="0.01" value="0"><small id="vt"></small><button id="vmute" aria-label="Bật / tắt tiếng"></button></div></div>
 <label id="drop" for="fs"><span>Bắt đầu để cuộc sống của bạn đẹp như những thước phim...</span><small>Ảnh được xử lý ngay trên máy</small></label>
 <div id="work" class="sheet" hidden><button id="handle">⌄ Thu gọn công cụ</button><div id="grp"></div><div id="tabs"></div>
 <div id="ref"><div class="row"><label class="btn file">Chọn ảnh mẫu<input type="file" id="fr" accept="image/*" ></label><select id="mode"><option value="soft">Khớp nhẹ</option><option value="pro" selected>Siêu khớp</option><option value="mkl">Khớp cân bằng</option><option value="idt">Khớp sát mẫu</option><option value="life">Đời thường (giữ da)</option><option value="multi">Đa màu (theo chủ thể)</option></select><label hidden>Giữ màu trời<input type="range" id="sky" min="0" max="100" value="0"></label><label>Độ sát mẫu (Đời thường)<input type="range" id="near" min="0" max="100" value="65"></label><label><input type="checkbox" id="keep"> Giữ độ sáng gốc</label></div><div class="row">Copy:<label><input type="checkbox" class="cp" id="c_color" checked> Màu</label><label><input type="checkbox" class="cp" id="c_glow"> Toả sáng</label><label><input type="checkbox" class="cp" id="c_blur"> Mờ</label><label><input type="checkbox" class="cp" id="c_gr" checked> Nhiễu hạt</label><label><input type="checkbox" class="cp" id="c_mo"> Mờ chuyển động</label></div></div>
@@ -480,6 +480,8 @@ c+=gr*(fract(sin(dot(floor(gl_FragCoord.xy/2.)+t,vec2(12.9898,78.233)))*43758.54
   if(lut!==last){last=lut;g.activeTexture(g.TEXTURE1);g.texImage3D(g.TEXTURE_3D,0,g.RGB8,N,N,N,0,g.RGB,g.UNSIGNED_BYTE,Uint8Array.from(lut,x=>Math.round(x)))}
   g.uniform1f(u('vg'),raw?0:P.vig/100);g.uniform1f(u('shp'),raw?0:P.shp/100);g.uniform1f(u('gr'),raw?0:P.gr);g.uniform1f(u('t'),v.currentTime%7*60);
   g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,v);g.drawArrays(g.TRIANGLES,0,3)}}}
+const VI={play:'M8 5v14l11-7z',pause:'M8 5v14M16 5v14',off:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',on:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12'};
+const vicon=(id,k)=>$(id).innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${VI[k]}"/></svg>`;
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function vdraw(raw){if(!vid)return;const t=$('v');if(!vP||vP.c.width!==t.width||vP.c.height!==t.height)vP=renderer(t.width,t.height);
  vP.draw(vid,raw?null:L,raw);const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(vP.c,0,0);
@@ -496,15 +498,15 @@ $('fvid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||
   if(v.readyState<2)await once(v,'loadeddata');
   if(!v.videoWidth)throw Error('máy không giải mã được hình của video này');
   closeVideo();vid=v;vFile=f;vBase=base=frame(v);document.body.classList.add('vid');$('v').hidden=$('work').hidden=$('vbar').hidden=false;tab='light';
-  $('vseek').max=v.duration;$('vseek').value=v.currentTime;$('save').textContent='Xuất video';$('vplay').textContent='▶';$('vmute').textContent='🔇';
+  $('vseek').max=v.duration;$('vseek').value=v.currentTime;$('save').textContent='Xuất video';vicon('vplay','play');vicon('vmute','off');
   const loop=()=>{if(vid!==v||v.paused)return;$('vseek').value=v.currentTime;vdraw();requestAnimationFrame(loop)};
-  v.onplay=()=>{$('vplay').textContent='❚❚';loop()};
-  v.onpause=v.onseeked=()=>{if(vid!==v)return;if(v.paused){$('vplay').textContent='▶';vBase=base=img=frame(v);src=px(base,1000)}vdraw()};
+  v.onplay=()=>{vicon('vplay','pause');loop()};
+  v.onpause=v.onseeked=()=>{if(vid!==v)return;if(v.paused){vicon('vplay','play');vBase=base=img=frame(v);src=px(base,1000)}vdraw()};
   fresh();say('Video đã mở. Dừng ở khung đẹp nhất rồi chọn ảnh mẫu để khớp theo khung đó.')}
  catch(x){say('Lỗi video: '+x.name+' – '+x.message)}};
 $('vplay').onclick=()=>vid&&(vid.paused?vid.play():vid.pause());
 $('vseek').oninput=e=>{if(vid)vid.currentTime=+e.target.value};
-$('vmute').onclick=()=>{if(vid){vid.muted=!vid.muted;$('vmute').textContent=vid.muted?'🔇':'🔊'}};
+$('vmute').onclick=()=>{if(vid){vid.muted=!vid.muted;vicon('vmute',vid.muted?'off':'on')}};
 async function exportVideo(){if(vBusy)return;vBusy=true;vid.pause();$('vdl').hidden=true;const ac=new AudioContext(),lut=L||lutNow();
  try{const v=makeVideo(vFile);await once(v,'loadedmetadata');
   const k=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,r=renderer(W,H);
@@ -538,7 +540,7 @@ async function store(o){const data=mem={...o};
 const ready=(async()=>{let old=null,db=null;try{old=JSON.parse(localStorage.getItem('muonmau'))}catch(e){}
  try{db=await rdb('readonly',s=>s.get('all'))}catch(e){dbOk=false;storeErr=e&&e.name||''}
  hasOld=!!old;mem=old||db||{};if(old&&dbOk)await store(old);list()})();
-function list(sel){const cur=sel||$('rl').value;$('rl').innerHTML='';for(const n of Object.keys(load()).filter(n=>!n.startsWith('★ ')).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}$('rl').value=cur;if($('rl').selectedIndex<0&&$('rl').options.length)$('rl').selectedIndex=0}
+function list(sel){const cur=sel||$('rl').value;$('rl').innerHTML='';for(const n of Object.keys(load()).filter(n=>!n.startsWith('★ ')).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))){const o=document.createElement('option');o.textContent=n;$('rl').append(o)}if(!$('rl').options.length){const o=new Option('Chưa có công thức','');$('rl').append(o)}$('rl').value=cur;if($('rl').selectedIndex<0&&$('rl').options.length)$('rl').selectedIndex=0}
 function pack(){const q={};for(const k in P)if(!SKIP.includes(k))q[k]=P[k];let lut=null;if(refLut){let t='';for(let i=0;i<refLut.length;i++)t+=String.fromCharCode(Math.round(refLut[i]));lut=btoa(t)}return{P:q,lut,near:+$('near').value}}
 function unpack(r){def();for(const k in P)if(!SKIP.includes(k)&&Number.isFinite(r.P[k]))P[k]=r.P[k];
  refLut=r.lut?Float32Array.from(atob(r.lut),c=>c.charCodeAt(0)):null;if(refLut&&refLut.length!==N*N*N*3)refLut=null;ref=null;refS=null;noiseInfo=null;copied=[];L=null;if(r.near!=null)$('near').value=r.near;show(tab);queue()}
@@ -622,4 +624,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=10"></script><script src="tools.js?v=12"></script><script src="ui.js?v=7"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=3"></script><script src="multi.js?v=2"></script><script src="fast.js?v=1"></script><script src="focus.js?v=3"></script></body></html>
+<script src="cloud.js?v=11"></script><script src="tools.js?v=13"></script><script src="ui.js?v=7"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=4"></script><script src="multi.js?v=3"></script><script src="fast.js?v=1"></script><script src="focus.js?v=4"></script></body></html>

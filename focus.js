@@ -4,14 +4,37 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #zback,#zsave,#pc{display:none}
 body.vid #strip :is([data-t=geo],[data-t=beauty],[data-t=shape]){display:none!important}
 body.zf header,body.zf nav{display:none!important}
-body.zf .top>.row:not(#vbar){gap:4px!important}
-body.zf .top>.row:not(#vbar)>*{padding:6px 4px;font-size:12.5px;min-width:0}
-body.zf .top>.row:not(#vbar)>.file{font-size:0}
-body.zf .top>.row>.file:has(#fs)::before{content:'Ảnh';font-size:12.5px}
-body.zf .top>.row>.file:has(#fvid)::before{content:'Video';font-size:12.5px}
+body.zf .top{z-index:auto!important}
+body.zf .top>.row:not(#vbar){gap:8px!important;margin:6px 8px}
+body.zf .top>.row:not(#vbar)>*{min-height:44px;min-width:44px;padding:6px 8px;font-size:14px}
+body.zf .top>.row>.file:not(#pickl){display:none!important}
+.top>.row>#pickl,.top>.row>#zback,.top>.row>#zsave{display:none}body.zf .top>.row>#pickl{display:flex}
+#vq{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
+#v[hidden]~#vq{display:none}
+#vq button{pointer-events:auto;min-width:76px;min-height:44px;border-radius:22px;background:#0c0803cc;border:1px solid #f2c14e88;color:#f6ead0;font-size:14px;touch-action:manipulation}
+#vq #rt{margin-left:auto}
+#vq button.on,#vq button[aria-pressed=true]{background:linear-gradient(135deg,#ffe29a,#e0a526);color:#1a1202}
+#vq #orig.on{position:relative;z-index:1002}
+#ref label:has(>.cp),#ref label:has(>#keep){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #f2c14e44;border-radius:18px}
+#ref input[type=checkbox]{width:18px;height:18px;margin:0}
+#vbar{gap:10px!important;margin:6px 10px!important;padding:4px 6px;background:#171006;border-radius:28px}
+#vbar[hidden]{display:none!important}
+#vbar button{flex:none;width:44px;height:44px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#f2c14e!important}
+#vbar button svg{width:22px;height:22px}
+#vbar small{flex:none;background:none!important;border:0!important;color:#c9b481;font-size:12px;font-variant-numeric:tabular-nums}
+#vbar input{accent-color:#f2c14e;min-width:0}
+#vq button:not(.on):not([aria-pressed=true]){background:#0c0803cc!important;color:#f6ead0!important}
+#vq button[aria-pressed=true],#vq button.on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
+body.zf #cu{width:auto!important;height:min(200px,calc(38dvh - 155px));aspect-ratio:1}
+#zst .top2>*,#zst .top2 button{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
+#zst #zcm.on{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important}
+#zst input[type=color]{width:52px;height:40px;min-height:40px;padding:5px;flex:none;border-radius:12px}
+#zst input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#zst input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
+.xb{min-height:40px;min-width:48px;font-size:13px!important}
 body.zf .top{padding-top:env(safe-area-inset-top)!important}
 body.zf .top>.row:not(#vbar){margin:4px 6px;gap:5px}
-body.zf #zback,body.zf #zsave{display:flex}
+body.zf .top>.row>#zback,body.zf .top>.row>#zsave{display:flex}
 body.zf #zsave{background:linear-gradient(135deg,#ffe29a,#e0a526)!important;color:#1a1202!important;font-weight:600}
 body.zf #box{margin:0}body.zf #v{border-radius:0}
 body.zf #work{display:flex;flex-direction:column;flex:0 0 auto;max-height:38dvh;margin:0;padding:0 10px;border-radius:18px 18px 0 0}
@@ -55,7 +78,11 @@ body.zf #ref button,body.zf #ref select,body.zf #ref .btn{padding:5px 10px}
 const row=document.querySelector('.top>.row'),work=$('work'),sl=$('sl'),body=document.body;
 row.insertAdjacentHTML('afterbegin','<button id="zback" aria-label="Về trang chủ">‹</button>');
 row.insertAdjacentHTML('beforeend','<button id="zsave">Lưu</button>');
-$('zback').onclick=()=>go('home');$('zsave').onclick=()=>$('n_save').click();
+$('zback').onclick=()=>go('home');
+$('zback').insertAdjacentHTML('afterend','<label class="btn file" id="pickl">Đổi ảnh<input type="file" id="fpick" accept="image/*,video/*"></label>');
+/* một nút đổi cho cả ảnh và video: chuyển tệp vào đúng bộ xử lý */
+$('fpick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const isVid=f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name);$(isVid?'fvid':'fs').onchange({target:{files:[f],value:''}})};
+$('box').insertAdjacentHTML('beforeend','<div id="vq"></div>');$('vq').append($('orig'),$('rt'));$('zsave').onclick=()=>$('n_save').click();
 sl.insertAdjacentHTML('beforebegin','<div id="pc"></div>');
 const pc=$('pc'),last={};
 const labels=()=>[...sl.children];

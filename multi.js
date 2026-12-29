@@ -142,6 +142,6 @@ process=function(im){const R=refLut?.multi;if(!R||vid||!+P.str)return oldProcess
  const str=P.str/100,sk=+$('sky').value/100,kl=$('keep').checked,key=[str,sk,kl].join();let c=done.get(im);
  if(!c||c.key!==key||c.R!==R){c={key,R,out:apply(im,R,str,sk,kl)};done.set(im,c);if(c.out.found.length)say('Đa màu, đã ghép: '+c.out.found.join(', ')+'.')}
  return oldProcess(copyIm(c.out))};
-const row=$('sky').closest('label'),show_=()=>row.hidden=$('mode').value!=='multi';
+const row=$('sky').closest('label'),show_=()=>{row.hidden=$('mode').value!=='multi';$('near').closest('label').hidden=$('mode').value!=='life'};
 $('mode').addEventListener('change',show_);show_();$('sky').oninput=()=>queue();
 })();
