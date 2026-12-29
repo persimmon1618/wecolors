@@ -1,6 +1,6 @@
 /* Giao diện: khung cố định, 5 tab lớn, icon vẽ bằng SVG */
 (()=>{
-const I={copy:'M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500s0-2.500 1.500-2.500h3a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11h.01M10 7.500h.01M15 7.500h.01',
+const I={film:'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4',copy:'M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500s0-2.500 1.500-2.500h3a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11h.01M10 7.500h.01M15 7.500h.01',
 fix:'M4 20l11-11M14 4v3M12.5 5.500h3M19 9v4M17 11h4M7 4v4M5 6h4',down:'M12 3v12M7 10l5 5 5-5M4 20h16',lib:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',acc:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4.500 4-6 8-6s7 1.500 8 6',
 ref:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9h.01',book:'M6 3h13v18H6a2 2 0 0 1 0-4h13M9 7h6M9 11h4',an:'M4 20V11M10 20V4M16 20v-7M22 20H2',
 light:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',color:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 10v7',hsl:'M9 15a6 6 0 1 1 6-6M15 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12z',
@@ -49,7 +49,7 @@ nav.insertAdjacentHTML('afterbegin','<button id="n_fix"></button><button id="n_s
 nav.prepend($('n_edit'),$('n_fix'),$('n_save'));
 for(const[id,k,t]of[['n_edit','copy','Copy màu'],['n_fix','fix','Xưởng sửa'],['n_save','down','Lưu ảnh'],['n_lib','lib','Thư viện'],['n_acc','acc','Tài khoản']])$(id).innerHTML=btn(k,t);
 const COPY=[['ref','Ảnh mẫu'],['book','Công thức'],['an','Phân tích']],
-FIX=[['geo','Cắt xoay'],['light','Ánh sáng'],['color','Màu'],['hsl','HSL'],['curve','Đường cong'],['fx','Hiệu ứng'],['sharp','Làm nét'],['heal','Xoá vật'],['bg','Tách nền'],['back','Nền mới'],['hide','Che mờ'],['beauty','Da & mụn'],['shape','Chỉnh dáng'],['face','Nắn mặt'],['make','Trang điểm'],['frame','Khung ghép'],['sun','Thêm nắng'],['aura','Toả sáng'],['text','Chữ'],['dbl','Phơi sáng kép']],
+FIX=[['geo','Cắt xoay'],['film','Giả lập'],['light','Ánh sáng'],['color','Màu'],['hsl','HSL'],['curve','Đường cong'],['fx','Hiệu ứng'],['sharp','Làm nét'],['heal','Xoá vật'],['bg','Tách nền'],['back','Nền mới'],['hide','Che mờ'],['beauty','Da & mụn'],['shape','Chỉnh dáng'],['face','Nắn mặt'],['make','Trang điểm'],['frame','Khung ghép'],['sun','Thêm nắng'],['aura','Toả sáng'],['text','Chữ'],['dbl','Phơi sáng kép']],
 STUDIO=['frame','sun','aura','sharp','heal','bg','back','hide','face','make','text','dbl'];
 let m='copy';const isCopy=t=>COPY.some(c=>c[0]===t);
 function paint(){document.body.dataset.m=m;const s=$('strip'),at=s.scrollLeft;s.innerHTML=(m==='fix'?FIX:COPY).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===tab}">${btn(k,t)}</button>`).join('');s.scrollLeft=at;
