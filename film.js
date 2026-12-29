@@ -10,7 +10,13 @@ const SET={
 'Công thức Fuji':{'Kodachrome 64':{c:.36,s:1.04,g:1.05,sh:[-.008,0,.008],hl:[.022,.006,-.018],h:[[R,3,1.14,-5],[B,-14,.92,-6],[Gr,-8,.82,-3]],gr:14},
 'Trong trẻo':{c:-.05,s:1.02,g:.86,lo:.02,sh:[-.008,.004,.014],h:[[O,0,.94,3],[B,-6,1.05,4]]},'Hè Nhật':{c:.02,s:.92,g:.84,lo:.035,sh:[-.02,.012,.022],h:[[Gr,22,.85,6],[B,-24,1,5]]},
 'Nắng chiều':{c:.22,s:1.08,lo:.015,sh:[.012,-.002,-.014],hl:[.07,.03,-.06],h:[[Y,-12,1.1,0]],gr:10},'Phố đêm':{c:.3,s:.96,g:1.04,sh:[-.03,.004,.042],hl:[.034,.004,-.012],h:[[O,-4,1.1,2]],gr:20},
-'Ký ức 90s':{c:.06,s:.9,lo:.05,hi:.96,sh:[-.012,.016,.004],hl:[.04,.018,-.034],gr:24},'Rừng trầm':{c:.3,s:.82,g:1.1,sh:[-.012,.008,.006],h:[[Gr,28,.75,-8],[Y,18,.8,-4]]}},
+'Ký ức 90s':{c:.06,s:.9,lo:.05,hi:.96,sh:[-.012,.016,.004],hl:[.04,.018,-.034],gr:24},'Rừng trầm':{c:.3,s:.82,g:1.1,sh:[-.012,.008,.006],h:[[Gr,28,.75,-8],[Y,18,.8,-4]]},
+'Nàng thơ':{c:-.08,s:.92,g:.88,lo:.035,sh:[-.004,.002,.012],hl:[.018,0,.004],h:[[O,-4,.92,4],[Gr,14,.72,4],[B,-6,.9,4]]},
+'Da sứ':{c:.04,s:.94,g:.86,hl:[-.002,0,.008],h:[[O,-3,.82,6],[Y,-10,.75,5],[R,0,1.04,0]]},
+'Hồng đào':{c:.02,s:1.02,g:.9,lo:.025,sh:[.008,-.004,.006],hl:[.032,.002,-.004],h:[[O,-8,1,3],[R,4,1.06,2],[Gr,20,.75,3]]},
+'Kem sữa':{c:-.1,s:.86,g:.9,lo:.05,hi:.975,sh:[.01,.004,-.008],hl:[.03,.018,-.022],h:[[O,0,.95,3],[B,-10,.8,3]]},
+'Mùa xuân':{c:.08,s:1.08,g:.88,lo:.015,hl:[.012,-.004,.012],h:[[R,-6,1.08,4],[Gr,-6,1.05,6],[B,-4,1.04,5],[O,-3,.95,3]]},
+'Hoàng hôn mật':{c:.14,s:1.04,g:.95,lo:.03,sh:[.014,-.004,.004],hl:[.062,.022,-.04],h:[[Y,-16,1.08,0],[B,-12,.85,0]],gr:10}},
 'Sony':{'ST':{c:.16,s:1.05},'PT':{c:.02,g:.95,h:[[O,4,.92,3],[R,6,.94,2]]},'FL':{c:.35,s:.82,sh:[-.018,.006,.01],h:[[Gr,12,.85,-6],[B,-15,1,-5]]},
 'IN':{c:-.15,s:.75,lo:.045,hi:.975},'SH':{c:-.12,s:.9,g:.82,lo:.035,hl:[.006,0,.012]},'VV2':{c:.25,s:1.24,g:.93}},
 'Ricoh GR':{'Positive Film':{c:.4,s:1.18,g:1.05,h:[[B,-12,1.15,-7],[R,0,1.08,-3],[Gr,6,.95,-3]]},'Negative Film':{c:-.05,s:.82,lo:.05,hi:.96,sh:[-.01,.012,.006],hl:[.02,.008,-.012]},
@@ -34,6 +40,14 @@ const SET={
 'Provia 100F':{c:.24,s:1.08,sh:[-.008,0,.012],gr:8},'Superia 800':{c:.3,s:1.02,lo:.02,sh:[-.018,.016,.006],hl:[.018,.006,-.014],gr:34},'Natura 1600':{c:.16,s:.96,lo:.035,sh:[-.014,.016,.012],gr:42},
 'Vision3 250D':{c:-.02,s:.94,lo:.03,sh:[-.012,.006,.016],hl:[.022,.008,-.016],gr:14},'Vision3 500T':{c:.04,s:.9,lo:.035,sh:[-.022,.008,.034],hl:[.02,.006,-.012],gr:26},
 'T-Max 100':{bw:[.27,.62,.11],c:.3,gr:7},'Ilford XP2':{bw:[.3,.58,.12],c:.08,lo:.03,g:.95,gr:16},'Lomo Purple':{c:.28,s:1.1,h:[[Gr,150,1,-4],[Y,-30,.9,0],[B,-55,.9,0]],gr:24}},
+'Kodak':{'Pro Image 100':{c:.14,s:1.04,lo:.012,hl:[.026,.012,-.022],h:[[O,0,1.02,2],[Gr,8,.92,0]],gr:10},
+'Gold 100':{c:.2,s:1.1,hl:[.042,.022,-.045],h:[[Y,-8,1.1,0],[B,-10,.9,0]],gr:10},
+'Elite Chrome 100':{c:.34,s:1.18,sh:[-.008,0,.012],h:[[R,0,1.08,-2],[B,-6,1.1,-5]],gr:6},
+'Kodachrome 200':{c:.38,s:1.08,g:1.04,sh:[.004,-.004,.002],hl:[.028,.01,-.022],h:[[R,4,1.16,-4],[B,-12,.95,-5],[Gr,-6,.82,-3]],gr:20},
+'Portra 400 đẩy sáng':{c:-.06,s:.94,g:.82,lo:.035,sh:[-.008,.006,.008],hl:[.022,.008,-.014],h:[[O,0,.97,3],[Gr,18,.76,3]],gr:16},
+'Vision3 50D':{c:.06,s:.98,lo:.022,sh:[-.01,.004,.012],hl:[.022,.01,-.018],gr:6},
+'Vision3 200T':{c:.08,s:.92,lo:.028,sh:[-.02,.006,.028],hl:[.014,.004,-.008],gr:18},
+'Phim chiếu 2383':{c:.44,s:1.02,g:1.04,sh:[-.022,.004,.026],hl:[.034,.012,-.032],h:[[O,0,1.06,0],[B,-14,.95,-4]]}},
 'Đời thường':{'Da trắng hồng':{c:-.06,s:.98,g:.86,hl:[.008,-.004,.01],h:[[O,-6,.86,5],[Y,-4,.8,3]]},'Cà phê':{c:.2,s:.7,lo:.02,sh:[.02,.004,-.018],hl:[.04,.022,-.028],h:[[O,0,1.14,-2]]},
 'Đồ ăn ngon':{c:.22,s:1.16,g:.94,hl:[.022,.008,-.018],h:[[R,0,1.08,0],[Y,-6,1.08,3]]},'Biển xanh':{c:.18,s:1.06,g:.95,sh:[-.02,.008,.024],h:[[C,8,1.22,0],[B,-30,1.1,0]]},
 'Du lịch':{c:.26,s:1.14,lo:.008,h:[[B,-10,1.14,-4],[Gr,-4,1.06,0],[O,0,.96,3]]}}};
@@ -74,23 +88,62 @@ const filmOff=()=>{delete P.film;delete P.fweak;delete P.fgr;L=null};
 const match0=match;match=()=>{if(ref)filmOff();match0()};
 for(const e of[$('mode'),$('keep'),$('near'),...document.querySelectorAll('.cp')])if(e.onchange===match0)e.onchange=match;
 /* bảng chọn màu dùng chung cho Xưởng sửa và camera */
+/* nhóm Kodak gồm cả các cuộn đã có: giữ nguyên mã cũ để công thức đã lưu không hỏng */
+const OLD=['Portra 160','Portra 400','Portra 800','Gold 200','ColorPlus 200','UltraMax 400','Ektar 100','Ektachrome E100','Tri-X 400','T-Max 100','Vision3 250D','Vision3 500T'].map(n=>'Cuộn phim/'+n);
+const ids=g=>[...(g==='Kodak'?[...OLD,'Công thức Fuji/Kodachrome 64']:[]),...Object.keys(SET[g]).map(n=>g+'/'+n)];
+const GROUPS=Object.keys(SET).filter(g=>g!=='Kodak');GROUPS.splice(GROUPS.indexOf('Cuộn phim'),0,'Kodak');
+/* cuộn ngang chỉ khi nút đang bị che, không đụng tới vị trí người dùng đang xem */
+const reveal=(row,el)=>{if(!el)return;const a=row.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.left||b.right>a.right)row.scrollLeft+=b.left-a.left-(a.width-b.width)/2};
+let thumbs=new Map(),thumbsOf=null;
+function paintThumb(c,sm,id){if(thumbsOf!==src){thumbsOf=src;thumbs=new Map()}
+ let im=thumbs.get(id);if(!im){im=new ImageData(sm.data.slice(),sm.width,sm.height);const d=im.data;if(id)for(let i=0;i<d.length;i+=4){const o=film([d[i]/255,d[i+1]/255,d[i+2]/255],MAP[id]);for(let k=0;k<3;k++)d[i+k]=o[k]*255}thumbs.set(id,im)}
+ c.getContext('2d').putImageData(im,0,0)}
 function picker(box,state,thumb){
- let group=state.id?state.id.split('/')[0]:'Fujifilm';
- const draw=()=>{const sm=thumb&&thumb();box.innerHTML='<div class="fg"></div><div class="ft"></div><div class="fo"><span>Cường độ</span><input type="range" data-k="fweak" min="0" max="100"></div><div class="fo"><span>Hạt phim</span><input type="range" data-k="fgr" min="0" max="100"></div>';
-  const[gs,ts,fo,gf]=box.children,btn=(to,on,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',on);b.onclick=fn;to.append(b);return b};
-  for(const g in SET)btn(gs,g===group,()=>{group=g;draw()}).textContent=g;
-  for(const n of['',...Object.keys(SET[group])]){const id=n&&group+'/'+n,b=btn(ts,id===state.id,()=>{state.id=id;state.pick();state.set();draw()});
-   if(sm){const c=cv(sm.width,sm.height),im=new ImageData(sm.data.slice(),sm.width,sm.height),d=im.data;if(id)for(let i=0;i<d.length;i+=4){const o=film([d[i]/255,d[i+1]/255,d[i+2]/255],MAP[id]);for(let k=0;k<3;k++)d[i+k]=o[k]*255}c.getContext('2d').putImageData(im,0,0);b.append(c)}
+ let group=state.id?state.id.split('/')[0]:'Fujifilm',turn=0;
+ box.innerHTML='<div class="fg"></div><div class="ft"></div><div class="fo"><span>Cường độ</span><input type="range" data-k="fweak" min="0" max="100"></div><div class="fo"><span>Hạt phim</span><input type="range" data-k="fgr" min="0" max="100"></div>';
+ const[gs,ts,fo,gf]=box.children,r=fo.querySelector('input'),k=gf.querySelector('input');
+ const btn=(to,fn)=>{const b=document.createElement('button');b.type='button';b.onclick=fn;to.append(b);return b};
+ const mark=()=>{for(const b of gs.children)b.setAttribute('aria-pressed',b.textContent===group);
+  for(const b of ts.children)b.setAttribute('aria-pressed',b.dataset.id===state.id);
+  r.value=state.str;k.value=state.grain??MAP[state.id]?.gr??0;k.disabled=!state.id};
+ const tiles=()=>{const my=++turn,sm=thumb&&thumb(),todo=[];ts.textContent='';
+  for(const id of['',...ids(group)]){const n=id?MAP[id].n:'',b=btn(ts,()=>{if(state.id===id)return;state.id=id;state.pick();mark();reveal(ts,b);(state.choose||state.set).call(state)});
+   b.dataset.id=id;if(sm){const c=cv(sm.width,sm.height);b.append(c);todo.push([c,id])}
    b.append(n||'Gốc');if(MUST.has(n))b.classList.add('must')}
-  const on=ts.querySelector('[aria-pressed=true]');if(on)ts.scrollLeft=on.offsetLeft-ts.clientWidth/2;const r=fo.querySelector('input'),k=gf.querySelector('input');r.value=state.str;r.oninput=()=>{state.str=+r.value;state.set()};k.value=state.grain??MAP[state.id]?.gr??0;k.disabled=!state.id;k.oninput=()=>state.setGrain(+k.value)};
- draw();return draw}
+  ts.scrollLeft=0;
+  /* vẽ từng đợt ngắn để ngón tay vẫn bấm, vuốt được */
+  let i=0;const step=()=>{if(my!==turn||!ts.isConnected)return;const t=performance.now();while(i<todo.length&&performance.now()-t<10){const[c,id]=todo[i++];paintThumb(c,sm,id)}if(i<todo.length)setTimeout(step,16)};setTimeout(step)};
+ for(const g of GROUPS){const b=btn(gs,()=>{if(group===g)return;group=g;tiles();mark();reveal(gs,b)});b.textContent=g}
+ r.oninput=()=>{state.str=+r.value;state.set()};k.oninput=()=>state.setGrain(+k.value);
+ tiles();mark();reveal(gs,gs.querySelector('[aria-pressed=true]'));reveal(ts,ts.querySelector('[aria-pressed=true]'))}
 
 /* Xưởng sửa ảnh */
 TABS.film=['Giả lập',[]];GR[1][1].push('film');
 const panel=document.createElement('div');panel.id='film';panel.hidden=true;$('sl').before(panel);
 const edit={get id(){return P.film||''},set id(v){v?P.film=v:delete P.film},get str(){return 100-(P.fweak||0)},set str(v){P.fweak=100-v},
  get grain(){return P.fgr},setGrain(v){P.fgr=v;queue()},pick(){delete P.fgr},
- set(){L=null;queue()}};
+ set(){L=null;queue()},choose(){apply()}};
+const luts=new Map(),wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+const lutKey=()=>JSON.stringify(Object.entries(P).filter(([n,v])=>v&&!FXK.includes(n)));
+let run=0,half=null;
+/* giống hệt lutNow nhưng chia nhỏ, nhường máy giữa chừng; trả về undefined nếu đã bị huỷ */
+async function buildLut(stale){const base=refLut?.multi?null:refLut,s=P.str/100,out=new Float32Array(N*N*N*3);let k=0,t=performance.now();
+ for(let b=0;b<N;b++)for(let g=0;g<N;g++){for(let r=0;r<N;r++){const c=[r/(N-1),g/(N-1),b/(N-1)];if(base)for(let i=0;i<3;i++)c[i]+=s*(base[k+i]/255-c[i]);
+   const o=grade(...c);for(let i=0;i<3;i++)out[k++]=o[i]*255}
+  if(performance.now()-t>12){await wait(0);if(stale())return;t=performance.now()}}
+ return out}
+function preview(lut){if(half?.of!==src){const a=cv(src.width,src.height),c=cv(src.width>>1,src.height>>1),x=c.getContext('2d',{willReadFrequently:true});a.getContext('2d').putImageData(src,0,0);x.drawImage(a,0,0,c.width,c.height);half={of:src,c,x,im:x.getImageData(0,0,c.width,c.height)}}
+ const l=L;L=lut;try{half.x.putImageData(process(half.im),0,0)}finally{L=l}$('v').getContext('2d').drawImage(half.c,0,0,src.width,src.height)}
+async function apply(){const my=++run;L=null;if(!src||vid||!P.film)return queue();
+ const key=lutKey(),ref0=refLut,img0=src,stale=()=>my!==run||src!==img0||refLut!==ref0||lutKey()!==key||!!L;
+ /* cho nút sáng lên trước rồi mới tính */
+ await new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)));if(stale())return;
+ const hit=luts.get(key),have=hit&&hit.ref===ref0?hit.lut:null;
+ preview(have||window.lutFast());
+ await wait(220);if(stale())return;
+ const lut=have||await buildLut(stale);if(!lut||stale())return;
+ luts.delete(key);luts.set(key,{ref:ref0,lut});if(luts.size>24)luts.delete(luts.keys().next().value);
+ L=lut;queue()}
 window.useFilm=id=>{P.film=id;delete P.fweak;delete P.fgr;L=null;show('film');queue()};
 const thumb=()=>{if(!src)return;const a=cv(src.width,src.height),c=cv(64,64),x=c.getContext('2d',{willReadFrequently:true}),s=Math.min(src.width,src.height);a.getContext('2d').putImageData(src,0,0);x.drawImage(a,(src.width-s)/2,(src.height-s)/2,s,s,0,0,64,64);return x.getImageData(0,0,64,64)};
 const show0=show;show=t=>{show0(t);panel.hidden=t!=='film';if(t==='film')picker(panel,edit,thumb)};
@@ -100,8 +153,9 @@ const cam=document.createElement('div');cam.id='cam';cam.hidden=true;
 cam.innerHTML='<div class="bar"><button data-a="close">Đóng</button><button data-a="flip">Đổi camera</button></div><div class="view"></div><div class="pick"></div><div class="bar live"><button class="shot" aria-label="Chụp"></button></div><div class="bar done" hidden><button data-a="again">Chụp lại</button><button data-a="save">Lưu ảnh</button><button data-a="edit">Chỉnh tiếp</button></div>';
 document.body.append(cam);
 const q=s=>cam.querySelector(s),view=q('.view');
+const camLuts=new Map();
 let stream,v,pre,full_,lut=null,loop=0,face='environment',blob,turn=0;
-const live={id:'',str:100,grain:null,setGrain(v){this.grain=v},pick(){this.grain=null},set(){lut=null;const p=MAP[this.id];if(!p)return;const k=this.str/100;lut=new Float32Array(N*N*N*3);let i=0;
+const live={id:'',str:100,grain:null,setGrain(v){this.grain=v},pick(){this.grain=null},set(){lut=null;const p=MAP[this.id];if(!p)return;const k=this.str/100,key=this.id+'|'+k;if(lut=camLuts.get(key))return;lut=new Float32Array(N*N*N*3);camLuts.set(key,lut);if(camLuts.size>16)camLuts.delete(camLuts.keys().next().value);let i=0;
  for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++)for(const x of mix([r/(N-1),g/(N-1),b/(N-1)],p,k))lut[i++]=x*255}};
 const free=r=>r&&r.c.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext();
 function stop(){turn++;cancelAnimationFrame(loop);stream?.getTracks().forEach(t=>t.stop());stream=null;free(pre);free(full_);pre=full_=null}

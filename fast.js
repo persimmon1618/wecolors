@@ -18,6 +18,7 @@ function lutFast(){
    p=(y0+r0)*3,q=(y0+r1)*3,u=(y1+r0)*3,v=(y1+r1)*3,w=(y2+r0)*3,x=(y2+r1)*3,y=(y3+r0)*3,z=(y3+r1)*3;
   for(let c=0;c<3;c++)out[k++]=(a[p+c]+a[q+c]+a[u+c]+a[v+c]+a[w+c]+a[x+c]+a[y+c]+a[z+c])/8}
  return out}
+window.lutFast=()=>refLut?.multi||!neutral()?lutFast():null;
 const toCv=im=>{const c=cv(im.width,im.height);c.getContext('2d').putImageData(im,0,0);return c};
 /* hai thanh pha được: độ mạnh mẫu và giữ màu trời */
 const KNOB={str:[()=>P.str,v=>P.str=v],sky:[()=>+$('sky').value,v=>$('sky').value=v]};
