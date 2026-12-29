@@ -16,9 +16,8 @@ body #work>#vq#vq#vq#vq{display:grid!important}
 #vq>div button[hidden],body:not(.zf) #zopt{display:none}
 #vq svg{width:18px;height:18px}
 body #vq #fold{order:0;position:static;width:56px;height:40px;background:none;font-size:0}
-body.zf:not(.mini) #work{flex:0 0 auto!important;height:auto;min-height:250px;max-height:42dvh!important}
 body:not(.vid) #vres,body.vid :is(#fmt,#tolib){display:none}
-#zst main+.r{flex:none;min-height:150px;max-height:calc(42dvh - 64px - env(safe-area-inset-bottom));overflow-y:auto;align-content:flex-start}
+#zst main+.r{flex:none;overflow-y:auto;align-content:flex-start}
 #zst .top2{min-height:52px;box-sizing:border-box;align-items:center;padding:4px 8px}
 #zfont{position:absolute;inset:auto 0 0 0;max-height:60%;overflow-y:auto;z-index:8;background:#120d06;border-radius:22px 22px 0 0;border-top:1px solid #f2c14e55;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
 #zfont[hidden]{display:none}
@@ -149,13 +148,35 @@ const st=$('zst'),bar=document.createElement('div');bar.id='zstrip';st.append(ba
 const studioKey=b=>b.dataset.t&&st.querySelector(`[data-k=${b.dataset.t}]`);
 function mirror(){const on=st.querySelector('[data-k].on')?.dataset.k;
  bar.innerHTML=[...$('strip').children].map(b=>`<button data-t="${b.dataset.t||''}" aria-pressed="${b.dataset.t===on}">${b.innerHTML}</button>`).join('');
- const a=bar.querySelector('[aria-pressed=true]');if(a)bar.scrollLeft=a.offsetLeft-bar.clientWidth/2+a.offsetWidth/2}
+ place(bar,true)}
 bar.onclick=e=>{const t=e.target.closest('button');if(!t)return;const i=[...bar.children].indexOf(t),k=studioKey(t);
  if(k){k.click();return mirror()}
  /* công cụ màn chính: áp dụng phần đang sửa rồi mới chuyển */
- $('zsok').click();const wait=()=>{if($('zw').style.display!=='none')return requestAnimationFrame(wait);
-  if(st.style.display==='none')$('strip').children[i]?.click()};requestAnimationFrame(wait)};
+ pending=i;$('zsok').click()};
+/* một vị trí cuộn chung cho cả hai thanh */
+let pending=-1,at=0;
+function place(el,show){el.scrollLeft=at;const a=show&&el.querySelector('[aria-pressed=true]');if(!a)return;
+ const r=el.getBoundingClientRect(),b=a.getBoundingClientRect();if(b.left<r.left||b.right>r.right)el.scrollLeft+=b.left<r.left?b.left-r.left-4:b.right-r.right+4;at=el.scrollLeft}
+document.addEventListener('scroll',e=>{const t=e.target;if((t.id==='strip'||t.id==='zstrip')&&t.clientWidth)at=t.scrollLeft},true);
+new MutationObserver(()=>{$('strip').scrollLeft=at}).observe($('strip'),{childList:true});
+new MutationObserver(()=>{if(st.style.display!=='none')return;const i=pending;pending=-1;if(i>=0)$('strip').children[i]?.click();$('strip').scrollLeft=at}).observe(st,{attributes:true,attributeFilter:['style']});
+/* đổi công cụ thì nội dung khung bắt đầu từ đầu */
+for(const el of[$('strip'),bar])el.addEventListener('click',()=>{work.scrollTop=0;st.querySelector('main+.r').scrollTop=0});
 new MutationObserver(()=>{if(st.style.display==='flex')mirror()}).observe(st,{attributes:true,attributeFilter:['style']});
 st.querySelector('.tabs').addEventListener('click',mirror);
 for(const b of st.querySelectorAll('[data-k]'))new MutationObserver(()=>{if(b.classList.contains('on'))mirror()}).observe(b,{attributes:true,attributeFilter:['class']});
 })();
+/* khung công cụ cao cố định, hai màn dùng chung một kiểu thanh */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root{--zh:42dvh;--zpb:max(6px,calc(env(safe-area-inset-bottom) - 14px));--zbar:calc(64px + var(--zpb))}
+html body.zf:not(.mini) #work{flex:0 0 var(--zh)!important;height:var(--zh)!important;min-height:var(--zh)!important;max-height:var(--zh)!important;scrollbar-width:none}
+html body.zf #strip,html body #zst #zstrip{box-sizing:border-box;flex:none;height:var(--zbar);min-height:var(--zbar);gap:4px;padding:4px 10px var(--zpb);background:#100c06;align-items:stretch}
+html body.zf #strip{margin:auto -10px 0}
+html body.zf #strip button,html body #zst #zstrip button{box-sizing:border-box;flex:0 0 84px;width:84px;min-width:84px;height:54px;min-height:54px;margin:0;padding:0 2px;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden}
+html body.zf #strip svg,html body #zst #zstrip svg{width:24px;height:24px}
+html body #zst{padding-bottom:0}
+html body.zf .top>.row:not(#vbar){box-sizing:border-box;height:54px;margin-top:0;margin-bottom:0;padding:4px 0;align-items:stretch}
+html body #zst .top2{box-sizing:border-box;flex:none;height:54px;min-height:54px;padding:4px 8px;flex-wrap:nowrap}
+html body #zst main+.r{box-sizing:border-box;height:calc(var(--zh) - var(--zbar));min-height:calc(var(--zh) - var(--zbar));max-height:calc(var(--zh) - var(--zbar));align-content:flex-start;scrollbar-width:none}
+html body.zf #film .fg{padding:4px 8px}html body.zf #film .fo{padding:0 12px;min-height:30px;font-size:13.5px}html body.zf #film .fo>span{width:70px;white-space:nowrap}html body.zf #film .fo input{height:28px;margin:0}
+</style>`);
