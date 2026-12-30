@@ -20,6 +20,8 @@ const q=id=>document.getElementById(id),st=q('zst'),c=q('zsc'),x=c.getContext('2
 const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 let tab='heal',hist=[],pv=null,second=null,pos=null,down=null,mask=null,paint=null,redo=[],dirty=false,off=[0,0],bgImg=null,origC=null,pushed=false,fx=null,z=1,tx=0,ty=0,pinch=null,drag=null,pr=0,cmp=null,fc=null,sImg=null,own=false,back=[],sLut=null,sig='';
 const PRE=['dbl','text','sharp','back','sun','aura'],P2=new Map();
+/* máy Android yếu hơn về xử lý điểm ảnh: Xưởng làm trên ảnh tối đa 2200 thay vì 3000 */
+const MAXW=/Android/i.test(navigator.userAgent)?2200:3000;
 const get=()=>x.getImageData(0,0,c.width,c.height),add=f=>{hist.push(f);if(hist.length>6)hist.shift();redo=[]},push=()=>{pre=get();add(snapPx(pre))},
 snapPx=(d=get(),o=own,g=origC,n=pages,l=LOG.slice())=>()=>{const r=snapPx();LOG=l;c.width=d.width;c.height=d.height;x.putImageData(d,0,0);own=o;origC=g;pages=n;fr=false;q('zfl').value='';return r},restore=()=>{if(pv){unlo();x.putImageData(pv,0,0);pv=null}};
 /* đang kéo thì xem trước trên bản nhỏ (tối đa LOW px), thả tay dựng lại cỡ đầy đủ */
@@ -38,7 +40,7 @@ const work=fn=>{q('zw').style.display='flex';requestAnimationFrame(()=>setTimeou
 /* tách nền: phần đã xoá vẫn hiện mờ dưới lớp xanh lá để biết chỗ mà khôi phục (chỉ để xem, không lưu vào ảnh) */
 const tint=()=>{c.style.background=tab==='bg'&&origC?`linear-gradient(#4dff8866,#4dff8866),url(${origC.toDataURL('image/jpeg',.7)}) center/100% 100%`:''};
 function setTab(k){if(fr){compose();fr=false}if(dirty)commit();else restore();am=dm=sm=null;vu=[];vr=[];tab=k;st.querySelectorAll('.o').forEach(e=>e.style.display=e.dataset.t===k?'flex':'none');st.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===k?'on':'');last=cfg();preview();tint()}
-function load(src,w,h){const k=Math.min(1,3000/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(src,0,0,c.width,c.height);origC=mk(c.width,c.height);origC.getContext('2d').drawImage(c,0,0);hist=[];redo=[];LOG=[];pv=null;pos=null;dirty=false;off=[0,0];am=dm=sm=null;vu=[];vr=[];photos=[];fr=false;pages=1;q('zfl').value='';z=1;tx=ty=0;view()}
+function load(src,w,h){const k=Math.min(1,MAXW/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(src,0,0,c.width,c.height);origC=mk(c.width,c.height);origC.getContext('2d').drawImage(c,0,0);hist=[];redo=[];LOG=[];pv=null;pos=null;dirty=false;off=[0,0];am=dm=sm=null;vu=[];vr=[];photos=[];fr=false;pages=1;q('zfl').value='';z=1;tx=ty=0;view()}
 const cover=(im,m=1,d=[0,0],g=x)=>{const k=Math.max(c.width/im.width,c.height/im.height)*m,w=im.width*k,h=im.height*k;g.drawImage(im,(c.width-w)/2+d[0],(c.height-h)/2+d[1],w,h)};
 function backdrop(k){const W=c.width,H=c.height,f=+q('zne').value?Math.max(1,Math.round(q('zne').value*k)):0,m=q('znm').value;
  if(f){if(!fc||fc.b!==pv||fc.f!==f||fc.d.width!==W){const d=get(),a=new Uint8ClampedArray(d.data.length);for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=d.data[i+3];box(a,W,H,f);for(let i=0;i<a.length;i+=4)d.data[i+3]=Math.min(d.data[i+3],a[i]);fc={b:pv,f,d}}x.putImageData(fc.d,0,0)}
@@ -224,17 +226,22 @@ function grab(max){const[a,ax]=full(max);if(base&&base.cut){ax.clearRect(0,0,a.w
  const im=ax.getImageData(0,0,a.width,a.height);if(!(base&&base.cut)&&!im.data[3])throw new Error('Máy không đủ bộ nhớ');L=L||lutNow();ax.putImageData(process(im),0,0);return a}
 document.getElementById('studio').onclick=()=>{st.style.display='flex';setTab(tab);if(!img||(img===sImg&&refLut===sLut&&now()===sig))return;
  const keep=hist.length&&!confirm('Ảnh ở màn chính đã đổi. Lấy ảnh mới và bỏ phần đang sửa?');sImg=img;sLut=refLut;sig=now();
- if(keep){own=true;return}work(()=>{const a=grab(3000);load(a,a.width,a.height);own=false;opened=null;setTab(tab)})};
+ if(keep){own=true;return}work(()=>{const a=grab(MAXW);load(a,a.width,a.height);own=false;opened=null;setTab(tab)})};
 /* Áp dụng: đưa phần sửa về màn chính. Chỉ vùng đã sửa lấy từ Xưởng, vùng còn lại giữ nguyên độ phân giải gốc */
+/* nới mặt nạ và làm mềm mép để không lộ đường viền quanh vùng đã sửa */
+function feather(m){const d=m.data,W=m.width,H=m.height;for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=d[i+3];box(d,W,H,Math.max(2,Math.round(Math.max(W,H)/700)));for(let i=0;i<d.length;i+=4)d[i+3]=Math.min(255,d[i]*2)}
 function apply(){if(!origC){st.style.display='none';return}if(fr){compose();fr=false}if(pv)commit();
  const W0=c.width,H0=c.height,cur=get().data,o=origC.getContext('2d').getImageData(0,0,W0,H0).data,m=new ImageData(W0,H0);let n=0,cut=false;
  for(let i=0;i<cur.length;i+=4){if(cur[i+3]<250)cut=true;if(Math.abs(cur[i]-o[i])>2||Math.abs(cur[i+1]-o[i+1])>2||Math.abs(cur[i+2]-o[i+2])>2||Math.abs(cur[i+3]-o[i+3])>2){m.data[i+3]=255;n++}}
  if(!n&&!own){st.style.display='none';return}
+ if(!cut&&!own)feather(m);
  if(vid&&!confirm('Đang sửa video: Áp dụng sẽ biến khung hình này thành ảnh. Tiếp tục?'))return;
  let out;if(own){out=mk(W0,H0);out.getContext('2d').drawImage(c,0,0)}
  else{out=grab(1e9);const W=out.width,H=out.height,mc=mk(W0,H0),r=mk(W,H),g=r.getContext('2d'),t=out.getContext('2d');mc.getContext('2d').putImageData(m,0,0);
   g.drawImage(c,0,0,W,H);g.globalCompositeOperation='destination-in';g.drawImage(mc,0,0,W,H);
-  t.globalCompositeOperation='destination-out';t.drawImage(mc,0,0,W,H);t.globalCompositeOperation='lighter';t.drawImage(r,0,0);t.globalCompositeOperation='source-over';r.width=0}
+  /* chỉ đè lớp đã sửa lên trên, không cộng sáng: mép chuyển mềm, không thể sáng hơn cả hai lớp.
+     Riêng tách nền phải đục lỗ trước để giữ phần trong suốt */
+  if(cut){t.globalCompositeOperation='destination-out';t.drawImage(mc,0,0,W,H)}t.globalCompositeOperation='source-over';t.drawImage(r,0,0);r.width=0}
  if(vid)first=base;else if(opened||!first){first=opened||out;opened=null}out.steps=own?[]:[...(base.steps||[]),{...pack(),fx:LOG.slice()}];out.cut=cut;out.slices=own?pages:base&&base.slices;snap();
  back.push({out,base,P:{...P},G:{...G},F:F&&F.slice(),spots:spots.slice(),refLut,ref,refS,noiseInfo,H:H_});if(back.length>2)back.shift();
  base=out;$('v').hidden=$('work').hidden=false;fresh();if(cut)$('fmt').value='png';

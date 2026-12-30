@@ -181,4 +181,11 @@ html body #zst main+.r{box-sizing:border-box;height:calc(var(--zh) - var(--zbar)
 html body.zf #film .fg{padding:4px 8px}html body.zf #film .fo{padding:0 12px;min-height:30px;font-size:13.5px}html body.zf #film .fo>span{width:70px;white-space:nowrap}html body.zf #film .fo input{height:28px;margin:0}
 /* xem ảnh gốc bằng cách giữ tay trên ảnh, bỏ nút ở thanh trên */
 html body #orig{display:none!important}
+/* nới vùng ảnh: khung công cụ và các thanh gọn lại, chiều cao vẫn cố định ở mọi công cụ */
+:root{--zh:clamp(292px,36dvh,345px);--zbar:calc(56px + var(--zpb))}
+html body.zf #strip button,html body #zst #zstrip button{height:48px;min-height:48px;gap:2px}
+html body.zf #strip svg,html body #zst #zstrip svg{width:21px;height:21px}
+html body.zf .top>.row:not(#vbar){height:46px;padding:2px 0}html body #zst .top2{height:46px;min-height:46px;padding:2px 8px}
+html body.zf #vq{padding:0}html body.zf #vq>div button{min-height:30px;height:30px}html body.zf #vq #fold{height:28px}
+html body.zf #film .fg{padding:2px 8px}html body.zf #film .ft{padding:2px 8px}html body.zf #film .ft canvas{width:58px;height:58px}html body.zf #film .ft button{gap:2px;padding:3px}html body.zf #film .fo{min-height:28px}
 </style>`);

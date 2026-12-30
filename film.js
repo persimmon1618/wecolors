@@ -74,6 +74,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fo{display:flex;gap:12px;align-items:center;padding:4px 12px;font-size:13px}.fo input[type=range]{flex:1}.fo>span{width:64px}
 .must{position:relative}.ft .must::after,#home #pop .must::after{content:'';position:absolute;top:5px;right:7px;width:13px;height:13px;background:#ffd45e;filter:drop-shadow(0 0 2px #000);clip-path:polygon(50% 0,63% 35%,100% 38%,71% 61%,81% 98%,50% 77%,19% 98%,29% 61%,0 38%,37% 35%)}
 #cam{position:fixed;inset:0;z-index:50;background:#000;color:#f6ead0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#cam[hidden]{display:none}
+#cam .adj{max-height:34dvh;overflow-y:auto;padding:4px 14px}#cam .adj[hidden],#cam .pick[hidden]{display:none}#cam .adj label{display:grid;grid-template-columns:104px 34px 1fr;align-items:center;gap:8px;min-height:36px;font-size:13px}#cam .adj output{text-align:right;color:#f2c14e}#cam .adj button{margin:6px auto;display:block}
 #cam .view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#cam .view>*{max-width:100%;max-height:100%}
 #cam .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px}
 #cam .shot{width:68px;height:68px;border-radius:50%;background:#f2c14e;border:5px solid #f6ead0;margin:auto}body.zf #camb{display:none}
@@ -194,35 +195,56 @@ async function apply(quick=true){const my=++run;flush();moved=false;L=null;if(!s
 window.useFilm=id=>{P.film=id;delete P.fweak;delete P.fgr;L=null;show('film');queue()};
 const thumb=()=>{if(!src)return;const a=cv(src.width,src.height),s=Math.min(src.width,src.height),n=Math.min(s,Math.round(64*Math.min(3,devicePixelRatio||1))),c=cv(n,n),x=c.getContext('2d',{willReadFrequently:true});a.getContext('2d').putImageData(src,0,0);x.imageSmoothingQuality='high';x.drawImage(a,(src.width-s)/2,(src.height-s)/2,s,s,0,0,n,n);return x.getImageData(0,0,n,n)};
 const show0=show;show=t=>{show0(t);panel.hidden=t!=='film';if(t==='film')picker(panel,edit,thumb)};
+window.filmGrain=filmGrain;
+/* đổi ảnh: bảng chọn được vẽ trước khi ảnh mới nạp xong, nên vẽ lại ô xem trước sau khi nạp */
+const setup0=setup;setup=()=>{setup0();if(tab==='film'&&!panel.hidden)picker(panel,edit,thumb)};
 
 /* Camera trực tiếp */
 const cam=document.createElement('div');cam.id='cam';cam.hidden=true;
-cam.innerHTML='<div class="bar"><button data-a="close">Đóng</button><button data-a="flip">Đổi camera</button></div><div class="view"></div><div class="pick"></div><div class="bar live"><button class="shot" aria-label="Chụp"></button></div><div class="bar done" hidden><button data-a="again">Chụp lại</button><button data-a="save">Lưu ảnh</button><button data-a="edit">Chỉnh tiếp</button></div>';
+cam.innerHTML='<div class="bar"><button data-a="close">Đóng</button><button data-a="adj" aria-pressed="false">Tuỳ chỉnh</button><button data-a="flip">Đổi camera</button></div><div class="view"></div><div class="pick"></div><div class="adj" hidden></div><div class="bar live"><button class="shot" aria-label="Chụp"></button></div><div class="bar done" hidden><button data-a="again">Chụp lại</button><button data-a="save">Lưu ảnh</button><button data-a="edit">Chỉnh tiếp</button></div>';
 document.body.append(cam);
 const q=s=>cam.querySelector(s),view=q('.view');
-const camLuts=new Map();
 let stream,v,pre,full_,lut=null,loop=0,face='environment',blob,turn=0;
-const live={id:'',str:100,grain:null,setGrain(v){this.grain=v},pick(){this.grain=null},set(){lut=null;const p=MAP[this.id];if(!p)return;const k=this.str/100,key=this.id+'|'+k;if(lut=camLuts.get(key))return;lut=new Float32Array(N*N*N*3);camLuts.set(key,lut);if(camLuts.size>16)camLuts.delete(camLuts.keys().next().value);let i=0;
- for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++)for(const x of mix([r/(N-1),g/(N-1),b/(N-1)],p,k))lut[i++]=x*255}};
+/* thông số tuỳ chỉnh của camera: [khoá, tên, mức thấp nhất] */
+const CAM=[['exp','Phơi sáng',-100],['con','Tương phản',-100],['hi','Vùng sáng',-100],['sh','Vùng tối',-100],['sat','Bão hoà',-100],['temp','Nhiệt độ màu',-100],['tint','Ám sắc',-100],['vig','Tối viền',0],['shp','Làm nét',0],['gr','Hạt nhiễu',0]];
+let adj={};try{adj=JSON.parse(localStorage.getItem('wc-cam'))||{}}catch(e){}
+/* camera có bộ thông số riêng, không lẫn với ảnh đang chỉnh */
+function withCam(film,fn){const keep=P,ref0=refLut,q={};for(const k in keep)if(typeof keep[k]==='number')q[k]=0;
+ Object.assign(q,{str:100,size:25,pow:50,bsize:25,bpow:100},adj);if(film&&MAP[live.id]){q.film=live.id;q.fweak=100-live.str;if(live.grain!=null)q.fgr=live.grain}
+ P=q;refLut=null;try{return fn()}finally{P=keep;refLut=ref0}}
+/* dựng bảng 17 mức rồi nội suy lên 33: kéo thanh không khựng */
+function camLut(){return withCam(true,()=>{if(neutral())return null;const M=17,a=new Float32Array(M*M*M*3);let k=0;
+ for(let b=0;b<M;b++)for(let g=0;g<M;g++)for(let r=0;r<M;r++){const o=grade(r/16,g/16,b/16);for(let i=0;i<3;i++)a[k++]=o[i]*255}
+ const out=new Float32Array(N*N*N*3);k=0;
+ for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){const b0=b>>1,b1=(b+1)>>1,g0=g>>1,g1=(g+1)>>1,r0=r>>1,r1=(r+1)>>1;
+  for(let c=0;c<3;c++)out[k++]=(a[((b0*M+g0)*M+r0)*3+c]+a[((b0*M+g0)*M+r1)*3+c]+a[((b0*M+g1)*M+r0)*3+c]+a[((b0*M+g1)*M+r1)*3+c]+a[((b1*M+g0)*M+r0)*3+c]+a[((b1*M+g0)*M+r1)*3+c]+a[((b1*M+g1)*M+r0)*3+c]+a[((b1*M+g1)*M+r1)*3+c])/8}
+ return out})}
+let lutWait=0;
+const live={id:'',str:100,grain:null,setGrain(v){this.grain=v},pick(){this.grain=null},set(){if(!lutWait)lutWait=requestAnimationFrame(()=>{lutWait=0;lut=camLut()})}};
 const free=r=>r&&r.c.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext();
 function stop(){turn++;cancelAnimationFrame(loop);stream?.getTracks().forEach(t=>t.stop());stream=null;free(pre);free(full_);pre=full_=null}
-const mode=done=>{q('.live').hidden=done;q('.done').hidden=!done;q('.pick').hidden=done};
+const adjBox=q('.adj'),adjBtn=q('[data-a=adj]');let tuning=false;
+const mode=done=>{q('.live').hidden=done;q('.done').hidden=!done;q('.pick').hidden=done||tuning;adjBox.hidden=done||!tuning;adjBtn.hidden=done;adjBtn.setAttribute('aria-pressed',tuning)};
+function drawAdj(){adjBox.innerHTML=CAM.map(([k,n,min])=>`<label>${n}<output>${adj[k]||0}</output><input type="range" data-adj="${k}" min="${min}" max="100" value="${adj[k]||0}"></label>`).join('')+'<button data-a="zero">Đặt lại thông số</button>'}
+adjBox.oninput=e=>{const k=e.target.dataset.adj;if(!k)return;adj[k]=+e.target.value;e.target.previousSibling.value=adj[k];try{localStorage.setItem('wc-cam',JSON.stringify(adj))}catch(x){}live.set()};
+drawAdj();
 async function start(){stop();const my=turn;mode(false);view.textContent='Đang mở camera…';
  try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:2560},height:{ideal:1920}}});
   if(my!==turn)return s.getTracks().forEach(t=>t.stop());stream=s;v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=s;await v.play();if(my!==turn)return;
   const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));pre=renderer(Math.round(v.videoWidth*k),Math.round(v.videoHeight*k));
   pre.c.style.transform=face==='user'?'scaleX(-1)':'';view.replaceChildren(pre.c);
-  const tick=()=>{if(my!==turn)return;if(v.readyState>1)pre.draw(v,lut,true);loop=requestAnimationFrame(tick)};tick()}
+  const tick=()=>{if(my!==turn)return;if(v.readyState>1)withCam(true,()=>pre.draw(v,lut,false));loop=requestAnimationFrame(tick)};tick()}
  catch(e){view.textContent='Không mở được camera. Hãy cấp quyền camera cho trang (cần địa chỉ https).'}}
-q('.shot').onclick=()=>{if(!pre)return;const W=v.videoWidth,H=v.videoHeight;full_=full_||renderer(W,H);full_.draw(v,lut,true);
+q('.shot').onclick=()=>{if(!pre)return;const W=v.videoWidth,H=v.videoHeight;full_=full_||renderer(W,H);lut=camLut();withCam(false,()=>{const n=P.gr;P.gr=0;full_.draw(v,lut,false);P.gr=n});
  const c=cv(W,H),x=c.getContext('2d',{willReadFrequently:true});if(face==='user'){x.translate(W,0);x.scale(-1,1)}x.drawImage(full_.c,0,0);
- const g=MAP[live.id]&&(live.grain??MAP[live.id].gr);if(g){const im=x.getImageData(0,0,W,H);grain(im.data,W,H,g,GS);x.putImageData(im,0,0)}
+ const g=MAP[live.id]&&(live.grain??MAP[live.id].gr);if(g||adj.gr){const im=x.getImageData(0,0,W,H);if(adj.gr)grain(im.data,W,H,adj.gr,0);if(g)grain(im.data,W,H,g,GS);x.putImageData(im,0,0)}
  c.toBlob(b=>{if(!b)return;blob=b;stop();const i=new Image();i.src=URL.createObjectURL(b);i.onload=()=>URL.revokeObjectURL(i.src);view.replaceChildren(i);mode(true)},'image/jpeg',.95)};
 const close=()=>{stop();cam.hidden=true};
 cam.onclick=async e=>{const a=e.target.dataset.a;if(a==='close')close();if(a==='flip'){face=face==='user'?'environment':'user';start()}if(a==='again')start();
+ if(a==='adj'){tuning=!tuning;mode(false)}if(a==='zero'){adj={};try{localStorage.removeItem('wc-cam')}catch(x){}drawAdj();live.set()}
  if(a==='save')save('wecolors-'+Date.now()+'.jpg',blob);
  if(a==='edit'){const bm=await createImageBitmap(blob);close();base=bm;go('edit');$('v').hidden=$('work').hidden=false;fresh();$('n_fix').click()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!cam.hidden&&stream)close()});
 const open=document.createElement('button');open.id='camb';open.textContent='Chụp ảnh';
-open.onclick=()=>{cam.hidden=false;picker(q('.pick'),live);start()};$('fs').parentElement.after(open);
+open.onclick=()=>{cam.hidden=false;picker(q('.pick'),live);live.set();start()};$('fs').parentElement.after(open);
 })();
