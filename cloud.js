@@ -47,7 +47,7 @@ const queueSync=done=>syncQ=syncQ.then(sync).then(()=>{pushOk=!Object.keys(pend)
 store=async o=>{const before=load();if(owner()){for(const n of new Set([...Object.keys(before),...Object.keys(o)]))if(before[n]!==o[n])pend[n]=Date.now()+Math.random();keep()}
  const r=await _store(o);if(user){const p=queueSync('Đã đồng bộ công thức.');if(!r){await p;return pushOk}}return r};
 addEventListener('online',()=>user&&queueSync());
-$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 17</p>');
+$('accview').insertAdjacentHTML('beforeend','<p>WeColors · Bản 18</p>');
 async function session(s){await ready;const u=s&&s.user||null;if((u&&u.id)===(user&&user.id))return;const was=user;user=u;
  $('signin').hidden=!!u;$('signed').hidden=!u;$('who').textContent=u?u.email.split('@')[0]:'';$('accnote').textContent=u?'Đang đăng nhập: '+u.email:'';
  if(!u){if(was&&!Object.keys(pend).length){await _store({});ver={};keep()}return list()}

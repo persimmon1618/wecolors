@@ -6,24 +6,23 @@ el(`<style>#msg{z-index:1000}.xo{position:fixed;inset:0;z-index:900;background:#
 header .xb{font-size:12px;padding:4px 10px;margin-left:4px}#tet{display:flex;gap:4px;margin-left:auto}#tet .xb{font-size:12px;padding:6px 7px;opacity:.55}#tet [aria-pressed=true]{opacity:1;color:#f2c14e!important;background:#171006!important}.tfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fw{z-index:3}#fx{z-index:4}body:has(#edit:not([hidden]) #work:not([hidden])) .tfx{display:none}</style>`,document.head);
 const head=document.querySelector('header'),hb=(t,f)=>el(`<button class="xb">${t}</button>`,head).onclick=f;
 /* bộ lọc */
-const F=el(`<div id="flt" hidden><div class="fh"><b>Bộ lọc màu</b><button id="fx0" aria-label="Đóng">✕</button></div><div class="fk"><input id="fc" placeholder="Nhập mã mở khoá" autocapitalize="characters"><button id="fo" class="go">Mở khoá</button></div><div id="fl"></div><div class="fa" hidden><button id="fn" class="go">Cập nhật công thức mới</button><button id="fp">Đăng lại tất cả</button></div></div>`);
+const F=el(`<div id="flt" hidden><div class="fh"><b>Bộ lọc màu</b><button id="fx0" aria-label="Đóng">✕</button></div><div id="fl"></div><div class="fa" hidden><button id="fn" class="go">Cập nhật công thức mới</button><button id="fp">Đăng lại tất cả</button></div></div>`);
 el(`<style>#flt{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#100c06f5;color:#f6ead0;border-top:1px solid #f2c14e55;border-radius:18px 18px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}#flt[hidden],#flt [hidden]{display:none}
 #flt button,#flt input{background:#171006;color:#f6ead0;border:1px solid #f2c14e55;border-radius:16px;padding:7px 12px;font-size:13px}#flt .go{color:#1a1202}
-.fh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.fk,.fa{display:flex;gap:8px}.fk input,.fa button{flex:1;min-width:0}
+.fh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.fa{display:flex;gap:8px}.fa button{flex:1;min-width:0}
 #fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:74px;align-items:center;font-size:13px}
 #flt #fl button{flex:0 0 94px;height:74px;padding:13px 5px;border-radius:10px;font-size:11.5px;line-height:1.25;overflow:hidden;background:repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px 4px/calc(100% - 8px) 4px no-repeat,repeating-linear-gradient(90deg,#f6ead0aa 0 5px,#0000 5px 11px) 4px calc(100% - 4px)/calc(100% - 8px) 4px no-repeat,linear-gradient(160deg,#37270a,#120c03)}
 #flt #fl button[aria-pressed=true]{border:2px solid #ffe29a;color:#ffe29a}body:has(#flt:not([hidden])) #work{visibility:hidden}body:has(#flt:not([hidden])) #msg{bottom:calc(220px + env(safe-area-inset-bottom))}</style>`,document.head);
 const store_=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
 const dev=()=>store_('wc_dev')||store_('wc_dev',crypto.randomUUID());
 const got={};let pick_='',busy_=0;
-async function open_(code){if(!sb)return say('Cần có mạng để mở bộ lọc.');const id=dev();if(!id)return say('Trình duyệt đang chặn bộ nhớ, chưa mở khoá được.');
- if(code){const a=await sb.rpc('redeem_code',{p_code:code,p_device:id});if(a.error)return say(a.error.message);store_('wc_ok','1');say('Đã mở khoá bộ lọc.')}
- const r=await sb.rpc('list_filters',{p_device:id});if(r.error)return say(r.error.message);$('fc').parentElement.hidden=true;const l=$('fl'),at=l.scrollLeft;l.innerHTML='';
+async function open_(){if(!sb)return say('Cần có mạng để mở bộ lọc.');const id=dev();if(!id)return say('Trình duyệt đang chặn bộ nhớ, chưa mở khoá được.');
+ const r=await sb.rpc('list_filters',{p_device:id});if(r.error)return say(r.error.message);const l=$('fl'),at=l.scrollLeft;l.innerHTML='';
  for(const f of r.data){const b=el('<button></button>',l);b.textContent=f.name;b.setAttribute('aria-pressed',f.name===pick_);b.onclick=async()=>{if(!src)return say('Hãy chọn ảnh trước.');const me=++busy_;
   if(!got[f.name]){say('Đang tải bộ lọc…');const x=await sb.rpc('get_filter',{p_device:id,p_name:f.name});if(x.error||!x.data)return say('Không tải được bộ lọc, thử lại.');got[f.name]=x.data}
   if(me!==busy_)return;snap();unpack(got[f.name]);show(tab);pick_=f.name;for(const o of l.children)o.setAttribute('aria-pressed',o===b);say('Đã áp '+f.name+'.')}}
  if(!r.data.length)l.textContent='Chưa có bộ lọc nào.';l.scrollLeft=at}
-const openF=()=>{if(tab==='geo')show('light');F.hidden=false;F.querySelector('.fa').hidden=!user;if(store_('wc_ok'))open_();else $('fl').textContent='Nhập mã để mở khoá bộ lọc.'};
+const openF=()=>{if(tab==='geo')show('light');F.hidden=false;F.querySelector('.fa').hidden=!user;open_()};
 hb('Bộ lọc',openF);
 /* chọn công cụ khác, đổi trang hay đổi ảnh thì đóng bảng Bộ lọc */
 addEventListener('click',e=>{if(e.target.closest('#strip button:not(#sfl),nav button,#zback,#zsave,#fold'))F.hidden=true},true);
@@ -34,7 +33,7 @@ new MutationObserver(()=>{const t=$('strip');if(document.body.dataset.m!=='fix'|
 /* tên tác giả */
 el('<small id="by">by persimmon1618</small>',$('drop'));
 el('<style>#drop>#by{align-self:flex-end;margin:8px -18px -12px 0}</style>',document.head);
-$('fo').onclick=()=>{const c=$('fc').value.trim().toUpperCase();if(c)open_(c)};$('fx0').onclick=()=>F.hidden=true;
+$('fx0').onclick=()=>F.hidden=true;
 $('fp').onclick=async()=>{const b=$('fp'),t=b.textContent;if(b.disabled)return;b.disabled=true;let n=0,err='';
  try{await ready;const a=Object.entries(load()).filter(([k,v])=>v&&!k.startsWith('★ '));
   /* gửi từng công thức: gộp cả kho vào một lượt (vài MB) thì mạng điện thoại dễ đứt */

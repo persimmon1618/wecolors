@@ -48,7 +48,7 @@ body.zoom.vid #v{max-height:calc(100dvh - 180px)}body.zoom.vid #box{height:calc(
 <div id="signin"><p><input id="em" type="email" placeholder="Email" autocomplete="email"></p><p><input id="pw" type="password" placeholder="Mật khẩu (từ 8 ký tự)" autocomplete="current-password"></p><div class="row"><button id="in" class="go">Đăng nhập</button><button id="up" class="">Đăng ký</button><button id="forgot" class="">Quên mật khẩu</button></div></div>
 <div id="signed" hidden><p><input id="np" type="password" placeholder="Mật khẩu mới" autocomplete="new-password"></p><div class="row"><button id="chg" class="">Đổi mật khẩu</button><button id="out" class="">Đăng xuất</button></div></div></section>
 <p id="msg" role="status"></p><nav><button id="n_edit" class="">Chỉnh ảnh</button><button id="n_lib" class="">Thư viện</button><button id="n_acc" class="">Tài khoản</button></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="gate.js?v=1"></script>
 <script>
 /*CORE*/
 const N=33;
@@ -334,15 +334,13 @@ async function trim(b){const k=Math.min(1,600/Math.max(b.width,b.height)),w=Math
 /* ---- mẫu và ảnh cần chỉnh cùng một bức: khớp theo từng điểm ảnh ---- */
 const grab=(b,w,h,sx=0,sy=0,sw=b.width,sh=b.height)=>{const c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(b,sx,sy,sw,sh,0,0,w,h);return x.getImageData(0,0,w,h)};
 function edges(im){const{width:W,height:H,data:d}=im,o=new Float32Array(W*H);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;o[y*W+x]=Math.hypot(lm(d,i+4)-lm(d,i-4),lm(d,i+W*4)-lm(d,i-W*4))}return{W,H,o}}
-function corr(A,B,dx,dy,st=1){const x0=Math.max(1,1-dx),x1=Math.min(B.W-1,A.W-1-dx),y0=Math.max(1,1-dy),y1=Math.min(B.H-1,A.H-1-dy),P1=A.o,Q=B.o;let n=0,a=0,b=0,aa=0,bb=0,ab=0;
- for(let y=y0;y<y1;y+=st){let i=(y+dy)*A.W+x0+dx,j=y*B.W+x0;for(let x=x0;x<x1;x+=st,i+=st,j+=st){const p=P1[i],q=Q[j];n++;a+=p;b+=q;aa+=p*p;bb+=q*q;ab+=p*q}}
- return n*st*st<B.W*B.H*.6?0:(ab-a*b/n)/Math.sqrt((aa-a*a/n)*(bb-b*b/n)||1)}
+function corr(A,B,dx,dy){let n=0,a=0,b=0,aa=0,bb=0,ab=0;for(let y=1;y<B.H-1;y++){const Y=y+dy;if(Y<1||Y>=A.H-1)continue;for(let x=1;x<B.W-1;x++){const X=x+dx;if(X<1||X>=A.W-1)continue;const p=A.o[Y*A.W+X],q=B.o[y*B.W+x];n++;a+=p;b+=q;aa+=p*p;bb+=q*q;ab+=p*q}}
+ return n<B.W*B.H*.6?0:(ab-a*b/n)/Math.sqrt((aa-a*a/n)*(bb-b*b/n)||1)}
 /* tìm vị trí của ảnh mẫu trên ảnh gốc (có thể bị cắt hoặc đổi cỡ) */
 function align(a,b){const W=160,A=edges(grab(a,W,Math.max(8,Math.round(a.height*W/a.width))));let best={c:0};
- const test=(s,dx0,dx1,dy0,dy1,st)=>{const w=Math.round(W*s),h=Math.max(8,Math.round(b.height*w/b.width)),B=edges(grab(b,w,h));for(let dy=dy0(h);dy<=dy1(h);dy++)for(let dx=dx0(w);dx<=dx1(w);dx++){const c=corr(A,B,dx,dy,st);if(c>best.c)best={c,s,dx,dy,w,h}}};
- for(let s=.7;s<=1.31;s+=.05)test(s,w=>Math.min(0,W-w)-6,w=>Math.max(0,W-w)+6,h=>Math.min(0,A.H-h)-6,h=>Math.max(0,A.H-h)+6,2);
- /* dò thô bước 2 điểm; không giống từ vòng này thì hai ảnh khác nhau, khỏi dò tiếp */
- if(best.c<.35)return null;{const m=best;best={c:0};for(let s=m.s-.04;s<=m.s+.041;s+=.01)test(s,()=>m.dx-3,()=>m.dx+3,()=>m.dy-3,()=>m.dy+3,1)}
+ const test=(s,dx0,dx1,dy0,dy1)=>{const w=Math.round(W*s),h=Math.max(8,Math.round(b.height*w/b.width)),B=edges(grab(b,w,h));for(let dy=dy0(h);dy<=dy1(h);dy++)for(let dx=dx0(w);dx<=dx1(w);dx++){const c=corr(A,B,dx,dy);if(c>best.c)best={c,s,dx,dy,w,h}}};
+ for(let s=.7;s<=1.31;s+=.05)test(s,w=>Math.min(0,W-w)-6,w=>Math.max(0,W-w)+6,h=>Math.min(0,A.H-h)-6,h=>Math.max(0,A.H-h)+6);
+ if(best.c){const m=best;for(let s=m.s-.04;s<=m.s+.041;s+=.01)test(s,()=>m.dx-3,()=>m.dx+3,()=>m.dy-3,()=>m.dy+3)}
  if(best.c<.6)return null;const k=a.width/W,f=best.w/b.width,
   X=Math.max(0,best.dx),Y=Math.max(0,best.dy),X2=Math.min(W,best.dx+best.w),Y2=Math.min(A.H,best.dy+best.h),
   out={c:best.c,a:[X*k,Y*k,(X2-X)*k,(Y2-Y)*k],b:[(X-best.dx)/f,(Y-best.dy)/f,(X2-X)/f,(Y2-Y)/f]};return out}
@@ -351,15 +349,13 @@ function fitLut(S,T,mask){const M=17,curve=[0,1,2].map(c=>{const n=new Float64Ar
   const P_=[[0,0]];for(let k=0;k<32;k++)if(n[k]>4)P_.push([sx[k]/n[k],sy[k]/n[k]]);P_.push([255,255]);for(let i=1;i<P_.length-1;i++)P_[i][1]=Math.max(P_[i][1],P_[i-1][1]);
   if(P_.length>3){P_[0][1]=Math.max(0,P_[1][1]-P_[1][0]);const q=P_[P_.length-2];P_[P_.length-1][1]=Math.min(255,q[1]+255-q[0])}
   return Float32Array.from({length:256},(_,v)=>{let i=1;while(i<P_.length-1&&P_[i][0]<v)i++;const[a,b]=P_[i-1],[x,y]=P_[i];return b+(y-b)*(v-a)/(x-a||1)})});
- const G=M*M*M,w=new Float64Array(G),r=new Float64Array(G*3),MM=M*M;
- for(let i=0;i<S.length;i+=4){if(!mask[i>>2])continue;const p0=S[i]*(M-1)/255,p1=S[i+1]*(M-1)/255,p2=S[i+2]*(M-1)/255,q0=Math.min(M-2,p0|0),q1=Math.min(M-2,p1|0),q2=Math.min(M-2,p2|0),base=q0+M*q1+MM*q2,
-   d0=T[i]-curve[0][S[i]],d1=T[i+1]-curve[1][S[i+1]],d2=T[i+2]-curve[2][S[i+2]];
-  for(let z=0;z<8;z++){const k=((z&1)?p0-q0:1-p0+q0)*((z&2)?p1-q1:1-p1+q1)*((z&4)?p2-q2:1-p2+q2),o=base+(z&1)+M*(z>>1&1)+MM*(z>>2);w[o]+=k;r[o*3]+=k*d0;r[o*3+1]+=k*d1;r[o*3+2]+=k*d2}}
- const nb=new Int32Array(G*6),cnt=new Uint8Array(G);for(let b=0,o=0;b<M;b++)for(let g=0;g<M;g++)for(let R=0;R<M;R++,o++){let n=o*6;if(R)nb[n++]=(o-1)*3;if(R<M-1)nb[n++]=(o+1)*3;if(g)nb[n++]=(o-M)*3;if(g<M-1)nb[n++]=(o+M)*3;if(b)nb[n++]=(o-MM)*3;if(b<M-1)nb[n++]=(o+MM)*3;cnt[o]=n-o*6}
- let V=new Float32Array(G*3),U=new Float32Array(G*3);for(let it=0;it<60;it++){for(let o=0;o<G;o++){const s=o*6,n=cnt[o],den=w[o]+2;for(let c=0;c<3;c++){let m=0;for(let j=0;j<n;j++)m+=V[nb[s+j]+c];U[o*3+c]=(r[o*3+c]+2*m/n)/den}}const t=V;V=U;U=t}
- const L=new Float32Array(N*N*N*3),at=[],fr=[],val=[];for(let x=0;x<N;x++){const v=x*255/(N-1),p=v*(M-1)/255,q=Math.min(M-2,p|0);at[x]=q;fr[x]=p-q;val[x]=Math.round(v)}
- let k=0;for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let R=0;R<N;R++){const q0=at[R],q1=at[g],q2=at[b],f0=fr[R],f1=fr[g],f2=fr[b],base=q0+M*q1+MM*q2;
-  for(let c=0;c<3;c++){let t=curve[c][val[c===0?R:c===1?g:b]];for(let z=0;z<8;z++)t+=((z&1)?f0:1-f0)*((z&2)?f1:1-f1)*((z&4)?f2:1-f2)*V[(base+(z&1)+M*(z>>1&1)+MM*(z>>2))*3+c];L[k++]=Math.max(0,Math.min(255,t))}}return L}
+ const G=M*M*M,w=new Float64Array(G),r=new Float64Array(G*3);
+ for(let i=0;i<S.length;i+=4){if(!mask[i>>2])continue;const p=[0,1,2].map(c=>S[i+c]*(M-1)/255),q=p.map(v=>Math.min(M-2,v|0));
+  for(let z=0;z<8;z++){const e=[z&1,z>>1&1,z>>2],k=e.reduce((t,v,c)=>t*(v?p[c]-q[c]:1-p[c]+q[c]),1),o=(q[0]+e[0])+M*(q[1]+e[1])+M*M*(q[2]+e[2]);w[o]+=k;for(let c=0;c<3;c++)r[o*3+c]+=k*(T[i+c]-curve[c][S[i+c]])}}
+ let V=new Float32Array(G*3);for(let it=0;it<60;it++){const U=new Float32Array(G*3);for(let b=0,o=0;b<M;b++)for(let g=0;g<M;g++)for(let R=0;R<M;R++,o++){const nb=[];if(R)nb.push(o-1);if(R<M-1)nb.push(o+1);if(g)nb.push(o-M);if(g<M-1)nb.push(o+M);if(b)nb.push(o-M*M);if(b<M-1)nb.push(o+M*M);
+    for(let c=0;c<3;c++){let m=0;for(const j of nb)m+=V[j*3+c];U[o*3+c]=(r[o*3+c]+2*m/nb.length)/(w[o]+2)}}V=U}
+ const L=new Float32Array(N*N*N*3);let k=0;for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let R=0;R<N;R++){const v=[R,g,b].map(x=>x*255/(N-1)),p=v.map(x=>x*(M-1)/255),q=p.map(x=>Math.min(M-2,x|0));
+  for(let c=0;c<3;c++){let t=curve[c][Math.round(v[c])];for(let z=0;z<8;z++){const e=[z&1,z>>1&1,z>>2];t+=e.reduce((s,u,d)=>s*(u?p[d]-q[d]:1-p[d]+q[d]),1)*V[((q[0]+e[0])+M*(q[1]+e[1])+M*M*(q[2]+e[2]))*3+c]}L[k++]=Math.max(0,Math.min(255,t))}}return L}
 /* độ chi tiết: chênh lệch giữa điểm ảnh và trung bình quanh nó, bán kính r */
 function energy(im,r,mask){const{width:W,height:H,data:d}=im;let s=0,n=0;for(let y=r;y<H-r;y+=2)for(let x=r;x<W-r;x+=2){if(!mask[y*W+x])continue;const i=(y*W+x)*4;s+=Math.abs(4*lm(d,i)-lm(d,i-r*4)-lm(d,i+r*4)-lm(d,i-r*W*4)-lm(d,i+r*W*4));n++}return s/(n||1)}
 function refine(src,b,m,k){const[x,y,w]=m.a.map(v=>v*k),A=edges(src),snap=g=>Math.abs(g-1)<.012?1:g;
@@ -376,7 +372,7 @@ function twin(a,b,refN){const m=align(a,b);if(!m)return null;
  for(let y=Math.max(0,r_.Y);y<Math.min(H,r_.Y+r_.h);y++)for(let x=Math.max(0,r_.X);x<Math.min(W,r_.X+r_.w);x++)mask[y*W+x]=1;
  const keep={det:P.det,cla:P.cla,shp:P.shp,vig:P.vig};
  let nr=0;const render=(lut,e)=>{const im=copyIm(src);if(nr)denoise(im.data,W,H,nr);paint(im,lut);Object.assign(P,{cla:e.cla,shp:e.shp,vig:e.vig});detail(im);if(e.glow)glow(im.data,W,H,e.glow);return im};
- const err=o=>{let s=0,n=0;const A=o.data,B=ref.data;for(let y=4;y<H-4;y+=3)for(let x=4;x<W-4;x+=3){if(!mask[y*W+x])continue;const i=(y*W+x)*4;{for(let c=0;c<3;c++){const u=(A[i+c]+A[i+c+8]+A[i+c-8]+A[i+c+W*8]+A[i+c-W*8])/5,v=(B[i+c]+B[i+c+8]+B[i+c-8]+B[i+c+W*8]+B[i+c-W*8])/5;s+=Math.abs(u-v)}n++}}return s/(3*n||1)};
+ const err=o=>{let s=0,n=0;const A=o.data,B=ref.data;for(let y=4;y<H-4;y+=3)for(let x=4;x<W-4;x+=3){if(!mask[y*W+x])continue;const i=(y*W+x)*4;for(const q of[0,8,-8,W*8,-W*8])if(q===0){for(let c=0;c<3;c++){const u=(A[i+c]+A[i+c+8]+A[i+c-8]+A[i+c+W*8]+A[i+c-W*8])/5,v=(B[i+c]+B[i+c+8]+B[i+c-8]+B[i+c+W*8]+B[i+c-W*8])/5;s+=Math.abs(u-v)}n++}}return s/(3*n||1)};
  /* với một bộ hiệu ứng: bù hiệu ứng ra khỏi mẫu rồi học lại màu */
  const solve=e=>{let lut=fitLut(src.data,ref.data,mask);if(e.vig||e.glow){for(let n=0;n<2;n++){const plain=render(lut,{cla:0,shp:0,vig:0,glow:0}),fx=render(lut,e),t=ref.data.slice();for(let i=0;i<t.length;i+=4)for(let c=0;c<3;c++)t[i+c]-=fx.data[i+c]-plain.data[i+c];lut=fitLut(src.data,t,mask)}}return{lut,err:err(render(lut,e))}};
  let e={cla:0,shp:0,vig:0,glow:0,blur:0},best=solve(e);
@@ -436,7 +432,7 @@ function geometry(){let im=base;const t=P.tilt/100*15*Math.PI/180;
   x.imageSmoothingQuality='high';x.translate(w/2,h/2);x.rotate(t);x.scale(k,k);x.rotate(G.rot*Math.PI/2);if(G.flip)x.scale(q?1:-1,q?-1:1);x.drawImage(base,-base.width/2,-base.height/2);im=c}
  if(G.ratio){const w=im.width,h=im.height,cw=Math.round(Math.min(w,h*G.ratio)),ch=Math.round(Math.min(h,w/G.ratio)),c=cv(cw,ch);c.getContext('2d').drawImage(im,(w-cw)*(1+P.ox/100)/2,(h-ch)*(1+P.oy/100)/2,cw,ch,0,0,cw,ch);im=c}
  return im}
-function setup(){if(vid&&base!==vBase)closeVideo();img=geometry();const[c,x]=full(vid?1000:/Android/i.test(navigator.userAgent)?1280:1600);src=x.getImageData(0,0,c.width,c.height);$('v').width=c.width;$('v').height=c.height;
+function setup(){if(vid&&base!==vBase)closeVideo();img=geometry();const[c,x]=full(vid?1000:1600);src=x.getImageData(0,0,c.width,c.height);$('v').width=c.width;$('v').height=c.height;
  const k=240/Math.max(c.width,c.height);GW=Math.max(2,Math.round(c.width*k));GH=Math.max(2,Math.round(c.height*k));F=new Float32Array(GW*GH*2);undo=[];spots=[];Z=1;TX=TY=0;compact(false);view();queue()}
 function fresh(){noiseInfo=null;def();G={rot:0,flip:false,ratio:0};copied=[];refLut=null;ref=null;refS=null;L=null;show(tab);setup()}
 $('fs').onchange=async e=>{const f=e.target.files[0];e.target.value='';const b=f&&await read(f);if(!b)return;base=b;$('v').hidden=$('work').hidden=false;fresh();say(`Ảnh gốc ${b.width} × ${b.height}. Dùng 2 ngón để phóng to; chạm đúp thanh trượt để đặt lại.`)};
@@ -632,4 +628,4 @@ $('v').addEventListener('pointerup',e=>{if(!pts.size&&Math.abs(Z-zs)>.05){zs=Z}
 show(tab);
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(!d){$('save').hidden=$('lutb').hidden=true;say('Chế độ xem này không cho lưu file.')}});
 </script>
-<script src="cloud.js?v=12"></script><script src="tools.js?v=15"></script><script src="ui.js?v=8"></script><script src="extra.js?v=5"></script><script src="skin.js?v=2"></script><script src="home.js?v=5"></script><script src="multi.js?v=3"></script><script src="fast.js?v=7"></script><script src="film.js?v=7"></script><script src="focus.js?v=7"></script></body></html>
+<script src="cloud.js?v=13"></script><script src="tools.js?v=14"></script><script src="ui.js?v=8"></script><script src="extra.js?v=6"></script><script src="skin.js?v=2"></script><script src="home.js?v=5"></script><script src="multi.js?v=3"></script><script src="fast.js?v=1"></script><script src="film.js?v=3"></script><script src="focus.js?v=5"></script></body></html>
